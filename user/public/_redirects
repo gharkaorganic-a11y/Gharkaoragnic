@@ -1,1 +1,11 @@
+/auth/* / 301!
+/login / 301!
+/signup / 301!
+/account/* / 301!
+/user/* / 301!
+/products/:slug /product/:slug 301!
+/privacy-policy /pages/privacy-policy 301!
+/privacy /pages/privacy-policy 301!
+/about-us /our-story 301!
+/contact-us /contact 301!
 /* /index.html 200
