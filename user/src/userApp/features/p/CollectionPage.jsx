@@ -63,7 +63,7 @@ const resolveSection = (param) => {
 };
 
 const buildCanonical = (sectionKey) => {
-  if (!sectionKey || sectionKey === "all") return `${BASE_URL}/collections`;
+  if (!sectionKey || sectionKey === "all") return `${BASE_URL}/all-products`;
   const slug = preferredSlug[sectionKey];
   return slug ? `${BASE_URL}/${slug}` : `${BASE_URL}/collections/${sectionKey}`;
 };
@@ -440,7 +440,11 @@ const CollectionPage = () => {
         <link rel="canonical" href={canonical} />
         <meta
           name="robots"
-          content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+          content={
+            searchParams.has("search") || searchParams.has("category")
+              ? "noindex, follow"
+              : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+          }
         />
 
         {/* Geo + Language */}

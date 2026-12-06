@@ -71,6 +71,6 @@ Yes, our focus is on keeping things as natural and simple as possible. We choose
 ## Company Information
 
 - **Founding Location:** Mangoli, Nainital, Uttarakhand
-- **Address:** Ward No. 2, Nalni, Nainital, Uttarakhand 263136, India
+- **Address:** Ward No. 2, Nalni, Nainital, Uttarakhand 263002, India
 - **Phone:** +91-9897447525
-- **Email:** gharkaorganic@gmail.com
+- **Email:** care@gharkaorganic.com

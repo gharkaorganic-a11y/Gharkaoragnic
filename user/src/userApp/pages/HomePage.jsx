@@ -473,7 +473,7 @@ const HomePage = () => {
           image: OG_COVER,
           logo: `${SITE_URL}/logo/gharka-logo-full.png`,
           telephone: "+91-9897447525",
-          email: "gharkaorganic@gmail.com",
+          email: "care@gharkaorganic.com",
           url: `${SITE_URL}/`,
           address: {
             "@type": "PostalAddress",
@@ -698,7 +698,7 @@ const HomePage = () => {
         </title>
         <meta
           name="description"
-          content="Shop authentic Himalayan organic food from Uttarakhand. Ghar Ka Organic offers homemade Mirch Ka Achar (Green Chilly Pickle), natural raw honey &amp; Pahadi Salt with dhaniya, garlic and green chillies. Free shipping across India."
+          content="Shop authentic Himalayan organic food from Uttarakhand. Ghar Ka Organic offers homemade Mirch Ka Achar (Green Chilly Pickle), natural raw honey &amp; Pahadi Salt with dhaniya, garlic and green chillies. Free shipping on orders above ₹499."
         />
         <meta
           name="keywords"
@@ -714,7 +714,7 @@ const HomePage = () => {
         />
         <meta
           property="og:description"
-          content="Authentic Himalayan organic food products from Uttarakhand — Mirch Ka Achar, natural raw honey, and Pahadi Salt. Free shipping across India."
+          content="Authentic Himalayan organic food products from Uttarakhand — Mirch Ka Achar, natural raw honey, and Pahadi Salt. Free shipping on orders above ₹499."
         />
         <meta property="og:url" content={`${SITE_URL}/`} />
         <meta property="og:image" content={OG_COVER} />

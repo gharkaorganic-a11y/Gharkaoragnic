@@ -3,7 +3,7 @@
 # Purpose: Define security policy for brand protection and crawl authority
 # ════════════════════════════════════════════════════════════════════════════════
 
-Contact: mailto:gharkaorganic@gmail.com
+Contact: mailto:care@gharkaorganic.com
 Contact: https://gharkaorganic.com/contact
 Expires: 2027-06-01T12:00:00+05:30
 Preferred-Languages: en, hi

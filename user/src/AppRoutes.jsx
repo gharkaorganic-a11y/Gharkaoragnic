@@ -13,6 +13,7 @@ import BlogDetailPage from "./userApp/pages/blog/BlogDetailPage";
 import BestSellersPage from "./userApp/features/p/BestSellersPage";
 import ShippingPage from "./userApp/pages/ShippingPolicyPage";
 import PrivacyPolicyPage from "./userApp/pages/PrivacyPolicyPage";
+import TrustAndAuthenticityPage from "./userApp/pages/TrustAndAuthenticityPage";
 
 /* ───────── LAZY ───────── */
 const lazyWithChunkRecovery = (loadPage) =>
@@ -193,6 +194,10 @@ const AppRoutes = () => (
         {/* STATIC PAGES */}
         <Route path="/our-story" element={<OurStoryPage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
+        <Route
+          path="/trust-and-authenticity"
+          element={<TrustAndAuthenticityPage />}
+        />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactUsPage />} />
         <Route path="/website-developer" element={<WebsiteDeveloperPage />} />

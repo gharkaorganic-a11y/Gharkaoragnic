@@ -71,6 +71,21 @@ const formatPrice = (value) =>
     maximumFractionDigits: 2,
   })}`;
 
+const getEstimatedDeliveryDate = () => {
+  const date = new Date();
+  let businessDays = 0;
+
+  while (businessDays < 7) {
+    date.setDate(date.getDate() + 1);
+    if (date.getDay() !== 0 && date.getDay() !== 6) businessDays += 1;
+  }
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const DiscountCodeForm = ({
   discountCode,
   onCodeChange,
@@ -268,6 +283,60 @@ const AddressPage = () => {
       pincode: current.pincode || address?.pincode || "",
     }));
   }, [address, user?.email, user?.name, user?.phone]);
+
+  useEffect(() => {
+    if (!createdOrderId || !form.email.trim()) return undefined;
+
+    let cancelled = false;
+    const renderSurveyOptIn = () => {
+      const gapi = window.gapi;
+      if (cancelled || !gapi || typeof gapi.load !== "function") return;
+
+      gapi.load("surveyoptin", () => {
+        if (
+          cancelled ||
+          !window.gapi?.surveyoptin ||
+          typeof window.gapi.surveyoptin.render !== "function"
+        ) {
+          return;
+        }
+
+        window.gapi.surveyoptin.render({
+          merchant_id: 5803870981,
+          order_id: createdOrderId,
+          email: form.email.trim(),
+          delivery_country: "IN",
+          estimated_delivery_date: getEstimatedDeliveryDate(),
+        });
+      });
+    };
+
+    let script = document.getElementById("googleCustomerReviewsScript");
+    const handleScriptError = () =>
+      console.error("Could not load Google Customer Reviews opt-in.");
+
+    if (window.gapi?.load) {
+      renderSurveyOptIn();
+    } else {
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "googleCustomerReviewsScript";
+        script.src = "https://apis.google.com/js/platform.js";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+
+      script.addEventListener("load", renderSurveyOptIn, { once: true });
+      script.addEventListener("error", handleScriptError, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      script?.removeEventListener("load", renderSurveyOptIn);
+      script?.removeEventListener("error", handleScriptError);
+    };
+  }, [createdOrderId, form.email]);
 
   const updateField = (e) => {
     const { name, value } = e.target;

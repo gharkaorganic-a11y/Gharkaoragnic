@@ -29,7 +29,7 @@ const OG_IMAGE =
 // Unified contact details
 const CONTACT_PHONE = "+919897447525";
 const CONTACT_PHONE_DISPLAY = "+91 98974 47525";
-const CONTACT_EMAIL = "gharkaorganic@gmail.com";
+const CONTACT_EMAIL = "care@gharkaorganic.com";
 
 const JSONLD = JSON.stringify({
   "@context": "https://schema.org",
@@ -158,7 +158,7 @@ const JSONLD = JSON.stringify({
           name: "How can I contact Ghar Ka Organic?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "You can reach us at +91 98974 47525 (WhatsApp available) or email gharkaorganic@gmail.com. Our customer support team responds within 24 hours.",
+            text: "You can reach us at +91 98974 47525 (WhatsApp available) or email care@gharkaorganic.com. Our customer support team responds within 24 hours.",
           },
         },
         {
@@ -193,7 +193,7 @@ const JSONLD = JSON.stringify({
 const faqs = [
   {
     q: "How can I contact Ghar Ka Organic?",
-    a: "You can reach us via WhatsApp or phone at +91 98974 47525, or email us at gharkaorganic@gmail.com. Our support team typically responds within a few hours during working days.",
+    a: "You can reach us via WhatsApp or phone at +91 98974 47525, or email us at care@gharkaorganic.com. Our support team typically responds within a few hours during working days.",
   },
   {
     q: "What are your working hours?",

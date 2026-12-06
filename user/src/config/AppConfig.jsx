@@ -16,7 +16,7 @@ export const CONFIG = {
     phoneDisplay: "+91 98974 47525",
     phoneLink: "https://wa.me/919897447525",
     phoneNote: "(Order on WhatsApp)",
-    email: "gharkaorganic@gmail.com",
+    email: "care@gharkaorganic.com",
   },
 
   // 🛍️ Customer Navigation

@@ -235,7 +235,7 @@ const BestSellersPage = () => {
         </title>
         <meta
           name="description"
-          content="Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Free shipping across India."
+          content="Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Free shipping on orders above ₹499."
         />
         <link rel="canonical" href={CANONICAL} />
         <meta
@@ -326,7 +326,7 @@ const BestSellersPage = () => {
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="text-[#008060] font-semibold">&#10003;</span>{" "}
-              Free shipping across India
+              Free shipping across India on orders above ₹499
             </span>
           </div>
         </div>

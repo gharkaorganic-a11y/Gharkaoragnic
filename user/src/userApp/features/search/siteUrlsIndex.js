@@ -71,7 +71,7 @@ export const STATIC_PAGES = [
     categoryLabel: "Customer Support",
     badge: "Support",
     description:
-      "Reach our Mangoli, Nainital kitchen team via WhatsApp, direct call, or email. Ward No. 2, Nalni, Mangoli, Nainital, Uttarakhand - 263136.",
+      "Reach our Mangoli, Nainital kitchen team via WhatsApp, direct call, or email. Ward No. 2, Nalni, Nainital, Uttarakhand - 263002.",
     keywords: [
       "contact",
       "contact us",
@@ -156,32 +156,6 @@ export const STATIC_PAGES = [
       "storage",
       "delivery time",
       "help",
-    ],
-  },
-  {
-    id: "page-website-developer",
-    title: "Ravi Sharma (RSDEV) – Website Developer in Nainital, Uttarakhand",
-    path: "/website-developer",
-    fullUrl: `${BASE_URL}/website-developer`,
-    type: "page",
-    category: "Developer",
-    categoryLabel: "Website Developer",
-    badge: "RSDEV",
-    description:
-      "Official profile of Ravi Sharma (RSDEV), website & eCommerce developer in Nainital and Bhimtal, Uttarakhand who designed and built gharkaorganic.com.",
-    keywords: [
-      "website developer",
-      "ravi sharma",
-      "rsdev",
-      "website developer nainital",
-      "website developer bhimtal",
-      "website developer haldwani",
-      "website developer uttarakhand",
-      "website design",
-      "ecommerce website",
-      "react firebase developer",
-      "seo website developer",
-      "custom website",
     ],
   },
   {

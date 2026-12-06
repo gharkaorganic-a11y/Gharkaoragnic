@@ -95,13 +95,13 @@ export const routeAliases = {
 };
 
 export const preferredSlug = {
-  all: "collections", // ✅ change from ""
-  pickle: "pahadi-achar-online",
-  ghee: "buy-desi-ghee-online",
-  honey: "raw-honey-uttarakhand",
-  spices: "pahadi-spices-online",
-  pahadiSalts: "himalayan-salt-india",
-  pahadiDals: "organic-dal-india",
-  chutney: "pahadi-chutney",
+  all: "collections",
+  pickle: "collections/pickles-chutneys",
+  ghee: "collections/a2-desi-ghee",
+  honey: "collections/raw-forest-honey",
+  spices: "collections/pahadi-salt-spices",
+  pahadiSalts: "collections/pahadi-salt-spices",
+  pahadiDals: "collections/pahadi-dals",
+  chutney: "collections/pickles-chutneys",
   new: "best-sellers",
 };

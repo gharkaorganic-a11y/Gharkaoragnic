@@ -62,6 +62,16 @@ export const PRODUCT_FIELDS = {
   metaDescription: "",
   canonicalUrl: "",
   ogImage: "",
+  oldSlugs: [],
+  h1Heading: "",
+  googleProductCategory: "",
+  sku: "",
+  labReportUrl: "",
+  labReportLabel: "",
+  saleValidFrom: null,
+  saleValidThrough: null,
+  nutritionFacts: [],
+  crossSellProductIds: [],
 
   /* ── TIMESTAMPS ── */
   createdAt: null,
@@ -104,6 +114,16 @@ export const WRITABLE_FIELDS = [
   "metaDescription",
   "canonicalUrl",
   "ogImage",
+  "oldSlugs",
+  "h1Heading",
+  "googleProductCategory",
+  "sku",
+  "labReportUrl",
+  "labReportLabel",
+  "saleValidFrom",
+  "saleValidThrough",
+  "nutritionFacts",
+  "crossSellProductIds",
 ];
 
 /**
@@ -119,6 +139,9 @@ export const createEmptyProduct = () => ({
   tags: [],
   certifications: [],
   faq: [],
+  oldSlugs: [],
+  nutritionFacts: [],
+  crossSellProductIds: [],
 });
 
 /* ─────────────────────────────

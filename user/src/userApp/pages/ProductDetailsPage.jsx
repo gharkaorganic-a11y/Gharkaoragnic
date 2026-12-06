@@ -589,7 +589,7 @@ const ProductDetailsPage = () => {
                     <span>Inclusive of all taxes</span>
                     <span className="text-gray-300">•</span>
                     <span className="font-normal text-[#315c3c]">
-                      Free shipping across India
+                      Free shipping across India on orders above ₹499
                     </span>
                   </p>
                 </div>

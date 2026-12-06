@@ -2,11 +2,10 @@ import React from "react";
 
 const RunningPromotionalBanner = ({ speed = 25 }) => {
   const messages = [
-    "OFF ABOVE ₹3000",
-    "EXTRA 2% OFF ON ALL PREPAID ORDERS",
+    "FREE SHIPPING ACROSS INDIA ON ORDERS ABOVE ₹499",
     "CASH ON DELIVERY AVAILABLE",
-    "DELIVERY CHARGES CONFIRMED WITH YOU ON WHATSAPP",
-    "100% PURE HIMALAYAN ORGANIC",
+    "AUTHENTIC HIMALAYAN FOOD FROM UTTARAKHAND",
+    "TRADITIONAL RECIPES • NATURAL INGREDIENTS",
   ];
 
   const loopedItems = [...messages, ...messages];

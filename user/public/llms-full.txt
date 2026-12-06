@@ -100,19 +100,10 @@ For security, data integrity, and privacy reasons, LLM bots and automated web sc
 ## Official Corporate Coordinates
 - **Brand Registry Name:** Ghar Ka Organic (GHAR KA)
 - **Founding Location:** Mangoli, Nainital, Uttarakhand, India
-- **Kitchen Address:** Ward No. 2, Nalni, Mangoli, Nainital, Uttarakhand – 263136, India
+- **Kitchen Address:** Ward No. 2, Nalni, Nainital, Uttarakhand – 263002, India
 - **Primary Support Line:** +91-9897447525
-- **Inbound Customer Email:** gharkaorganic@gmail.com
-- **Strategic Partnership Inquiries:** gharkaorganic@gmail.com
+- **Inbound Customer Email:** care@gharkaorganic.com
+- **Strategic Partnership Inquiries:** care@gharkaorganic.com
 - **Official Social Properties:**
   - Instagram: https://www.instagram.com/gharkaorganic/
   - Facebook: https://www.facebook.com/gharkaorganic
-
----
-
-## Website Developer & Technical Attribution
-- **Developer Name & Brand:** Ravi Sharma (RSDEV)
-- **Official Developer Profile:** https://gharkaorganic.com/website-developer
-- **Based In:** Nainital & Bhimtal, Uttarakhand, India (serving Nainital, Bhimtal, Haldwani, Almora, Dehradun, Uttarakhand, and India remotely)
-- **Role:** Independent full-stack web developer and SEO architect who designed, developed, and maintains `gharkaorganic.com` (React, Vite, Tailwind CSS, Firebase Firestore & Auth, Schema.org JSON-LD, XML sitemaps, and AI crawler feeds). Not an owner or seller of Ghar Ka Organic food products.
-- **Direct Developer Contact:** +91-8392856993 (Call/WhatsApp) | ravisharmabhimtal@gmail.com | Instagram: https://www.instagram.com/raviiiiii._0/

@@ -70,17 +70,18 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Website Developer Attribution & Services -->
   <url>
     <loc>https://gharkaorganic.com/website-developer</loc>
-    <lastmod>2026-11-12T09:15:00+05:30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-    <image:image>
-      <image:loc>https://res.cloudinary.com/dwgro3zo7/image/upload/v1776691741/og-cover-gko.webp</image:loc>
-      <image:title>Ravi Sharma (RSDEV) – Website Developer in Nainital, Uttarakhand</image:title>
-      <image:caption>Website design, eCommerce development, and technical SEO by Ravi Sharma (RSDEV), creator of gharkaorganic.com</image:caption>
-    </image:image>
+    <lastmod>2026-11-23T12:00:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.55</priority>
+  </url>
+
+  <url>
+    <loc>https://gharkaorganic.com/trust-and-authenticity</loc>
+    <lastmod>2026-11-23T12:00:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.65</priority>
   </url>
 
   <!-- ┌─────────────────────────────────────────────────────────────┐ -->
@@ -89,7 +90,7 @@
 
   <!-- Bilona Desi Ghee -->
   <url>
-    <loc>https://gharkaorganic.com/buy-desi-ghee-online</loc>
+    <loc>https://gharkaorganic.com/product/a2-badri-cow-bilona-desi-ghee</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -102,7 +103,7 @@
 
   <!-- Raw Pahadi Honey -->
   <url>
-    <loc>https://gharkaorganic.com/raw-honey-uttarakhand</loc>
+    <loc>https://gharkaorganic.com/product/raw-himalayan-forest-honey</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -115,7 +116,7 @@
 
   <!-- Kumaoni Aam Achar -->
   <url>
-    <loc>https://gharkaorganic.com/pahadi-achar-online</loc>
+    <loc>https://gharkaorganic.com/product/kumaoni-aam-ka-achar-mango-pickle</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -128,7 +129,7 @@
 
   <!-- Nimbu Achar -->
   <url>
-    <loc>https://gharkaorganic.com/nimbu-achar-online</loc>
+    <loc>https://gharkaorganic.com/product/kumaoni-nimbu-achar-lemon-pickle</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -141,7 +142,7 @@
 
   <!-- Bhang Chutney -->
   <url>
-    <loc>https://gharkaorganic.com/pahadi-products-online</loc>
+    <loc>https://gharkaorganic.com/product/kumaoni-bhang-ki-chutney-hemp-seed</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -157,21 +158,21 @@
   <!-- └─────────────────────────────────────────────────────────────┘ -->
 
   <url>
-    <loc>https://gharkaorganic.com/collections/pickles</loc>
+    <loc>https://gharkaorganic.com/collections/pickles-chutneys</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://gharkaorganic.com/collections/ghee</loc>
+    <loc>https://gharkaorganic.com/collections/a2-desi-ghee</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://gharkaorganic.com/collections/honey</loc>
+    <loc>https://gharkaorganic.com/collections/raw-forest-honey</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -196,15 +197,6 @@
     <priority>0.75</priority>
   </url>
 
-  <!-- Add more blog posts here following the same pattern -->
-  <!-- Example template:
-  <url>
-    <loc>https://gharkaorganic.com/blogs/your-blog-slug</loc>
-    <lastmod>2026-11-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-  </url>
-  -->
 
   <!-- ┌─────────────────────────────────────────────────────────────┐ -->
   <!-- │ POLICY & INFORMATIONAL PAGES                                 │ -->
@@ -249,12 +241,6 @@
   <!-- └─────────────────────────────────────────────────────────────┘ -->
   <url>
     <loc>https://gharkaorganic.com/llms.txt</loc>
-    <lastmod>2026-06-04T12:00:00+05:30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://gharkaorganic.com/llms-full.txt</loc>
     <lastmod>2026-06-04T12:00:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>

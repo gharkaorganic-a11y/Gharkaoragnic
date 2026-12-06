@@ -398,7 +398,7 @@ const PrivacyPolicyPage = () => {
                   Mountain Kitchen
                 </h3>
                 <p className="text-xs text-neutral-600 mt-1 leading-snug">
-                  Ward No. 2, Nalni, Mangoli, Nainital, Uttarakhand – 263136
+                  Ward No. 2, Nalni, Nainital, Uttarakhand – 263002
                 </p>
               </div>
 
@@ -425,7 +425,7 @@ const PrivacyPolicyPage = () => {
                   Direct Email
                 </h3>
                 <p className="text-xs text-neutral-600 mt-1 truncate">
-                  gharkaorganic@gmail.com
+                  care@gharkaorganic.com
                 </p>
                 <span className="text-[10px] text-neutral-400 block mt-0.5">
                   Replies within 24 hours

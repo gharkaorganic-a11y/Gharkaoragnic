@@ -132,11 +132,6 @@ const sitemapData = [
       },
       { name: "Privacy Policy", path: "/privacy", desc: "Data protection" },
       { name: "Terms & Conditions", path: "/terms", desc: "Usage terms" },
-      {
-        name: "Website Developer in Nainital, Uttarakhand – Ravi Sharma (RSDEV)",
-        path: "/website-developer",
-        desc: "Custom website & eCommerce development, technical SEO & portfolio (RSDEV)",
-      },
     ],
   },
 ];

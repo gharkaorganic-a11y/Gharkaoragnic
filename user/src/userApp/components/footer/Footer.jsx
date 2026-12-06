@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import {
-  Briefcase,
-  Instagram,
   Mail,
   Phone,
   MapPin,
@@ -20,20 +18,6 @@ import {
   STORY_SHORT_SUMMARY,
 } from "../../homepage/ourStoryContent";
 
-const DEV_LINKEDIN = "https://www.linkedin.com/in/ravi-sharma-13031b312";
-
-const WhatsAppIcon = ({ size = 16, className = "" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-    aria-hidden="true">
-    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-  </svg>
-);
-
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [showFullSeo, setShowFullSeo] = useState(false);
@@ -44,15 +28,15 @@ const Footer = () => {
       links: [
         {
           name: "Mirch Ka Achar (Green Chilly Pickle)",
-          url: "/product/ghar-ka-mirch-ka-achar-green-chilly-pickle",
+        url: "/product/homemade-mirch-ka-achar-green-chilli-pickle",
         },
         {
           name: "GHAR KA HONEY",
-          url: "/product/ghar-ka-honey",
+        url: "/product/raw-himalayan-forest-honey",
         },
         {
           name: "Pahadi Salt with Dhaniya, Garlic & Green Chillies",
-          url: "/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies",
+        url: "/product/pahadi-salt-pisyun-loon-dhaniya-garlic",
         },
         { name: "Best Selling Products", url: "/shop/best-sellers" },
         { name: "All Organic Products", url: "/collections" },
@@ -137,102 +121,6 @@ const Footer = () => {
                 <p className="text-[11px] text-[#F7EFE6]/75 font-light">
                   Free from unnecessary chemicals &amp; additives
                 </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. DEVELOPER CONTACT SECTION */}
-        <div className="border-b border-white/15 bg-black/10">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-7 sm:py-9">
-            <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
-              <Link
-                to="/website-developer"
-                className="text-base sm:text-lg text-white hover:text-[#FFE3B3] font-medium underline underline-offset-4 decoration-white/50 hover:decoration-[#FFE3B3] transition-colors mb-2 inline-block">
-                Want a Website Like This? Hire Website Developer Ravi Sharma
-                (RSDEV)
-              </Link>
-
-              <p className="text-xs sm:text-sm text-[#F7EFE6]/85 font-light max-w-lg mb-6 leading-relaxed">
-                Designed &amp; Developed by{" "}
-                <Link
-                  to="/website-developer"
-                  className="font-semibold text-[#FFE3B3] hover:underline">
-                  Website Developer Ravi Sharma (RSDEV) – Nainital, Uttarakhand
-                </Link>
-                . Get a custom eCommerce store or SEO-ready business website.
-                Call or WhatsApp:{" "}
-                <a
-                  href="https://wa.me/918392856993?text=Hi%20Ravi%20Sharma,%20I%20want%20a%20website%20like%20Ghar%20Ka%20Organic"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-white hover:underline whitespace-nowrap">
-                  +91 83928 56993
-                </a>
-              </p>
-
-              <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
-                <a
-                  href="https://wa.me/918392856993?text=Hi%20Ravi%20Sharma,%20I%20want%20a%20website%20like%20Ghar%20Ka%20Organic"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Chat directly on WhatsApp with Ravi Sharma"
-                  className="w-full sm:max-w-md border border-white/40 hover:border-white/80 bg-white/5 hover:bg-white/10 px-4 py-2.5 flex items-center justify-between text-sm text-white transition group">
-                  <span className="text-xs sm:text-sm font-light text-white/90 group-hover:text-white">
-                    Connect directly on WhatsApp (+91 83928 56993)
-                  </span>
-                  <span className="text-white group-hover:text-[#FFE3B3] transition-transform group-hover:translate-x-1">
-                    <ArrowRight size={18} />
-                  </span>
-                </a>
-
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <a
-                    href={DEV_LINKEDIN}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Ravi Sharma on LinkedIn"
-                    title="LinkedIn: Ravi Sharma"
-                    className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-[#0A66C2] hover:border-[#0A66C2] hover:text-white transition-all duration-300">
-                    <Briefcase size={15} />
-                  </a>
-
-                  <a
-                    href="https://www.instagram.com/raviiiiii._0/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Ravi Sharma on Instagram (@raviiiiii._0)"
-                    title="Instagram: @raviiiiii._0"
-                    className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-[#E4405F] hover:border-[#E4405F] hover:text-white transition-all duration-300">
-                    <Instagram size={15} />
-                  </a>
-
-                  <a
-                    href="https://wa.me/918392856993?text=Hi%20Ravi%20Sharma,%20I%20want%20a%20website%20like%20Ghar%20Ka%20Organic"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Chat with Ravi Sharma on WhatsApp (+91 83928 56993)"
-                    title="WhatsApp: +91 83928 56993"
-                    className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-[#25D366] hover:border-[#25D366] hover:text-white transition-all duration-300">
-                    <WhatsAppIcon size={16} />
-                  </a>
-
-                  <a
-                    href="tel:+918392856993"
-                    aria-label="Call Ravi Sharma (+91 83928 56993)"
-                    title="Call: +91 83928 56993"
-                    className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-[#8F6646] transition-all duration-300">
-                    <Phone size={15} />
-                  </a>
-
-                  <a
-                    href="mailto:ravisharmabhimtal@gmail.com?subject=Website%20Inquiry%20from%20Ghar%20Ka%20Organic"
-                    aria-label="Email Ravi Sharma"
-                    title="Email: ravisharmabhimtal@gmail.com"
-                    className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-[#8F6646] transition-all duration-300">
-                    <Mail size={15} />
-                  </a>
-                </div>
               </div>
             </div>
           </div>
@@ -380,9 +268,9 @@ const Footer = () => {
                       Direct Email
                     </p>
                     <a
-                      href="mailto:gharkaorganic@gmail.com"
+                      href="mailto:care@gharkaorganic.com"
                       className="text-white hover:text-[#FFE3B3] font-medium transition block mt-0.5">
-                      gharkaorganic@gmail.com
+                      care@gharkaorganic.com
                     </a>
                   </div>
                 </div>
@@ -488,44 +376,17 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* 7. COMPACT BOTTOM DEVELOPER CREDIT */}
-        <div className="border-t border-white/15 bg-black/15 py-3">
-          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#F7EFE6]/70 text-center">
-            <span>Website Designed &amp; Developed by</span>
+        <div className="border-t border-white/15 bg-black/10 py-3">
+          <div className="max-w-7xl mx-auto px-5 text-center text-[11px] text-[#F7EFE6]/70">
+            Website Designed &amp; Developed by{" "}
             <Link
               to="/website-developer"
               className="font-semibold text-[#FFE3B3] hover:underline">
-              Ravi Sharma (RSDEV) – Website Developer Uttarakhand
+              Ravi Sharma (RSDEV) – Website Developer in Nainital
             </Link>
-            <span className="hidden sm:inline text-white/30">&bull;</span>
-            <span>
-              WhatsApp / Call:{" "}
-              <a
-                href="https://wa.me/918392856993?text=Hi%20Ravi%20Sharma,%20I%20want%20a%20website%20like%20Ghar%20Ka%20Organic"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-white hover:text-[#FFE3B3] hover:underline">
-                +91 83928 56993
-              </a>
-            </span>
-            <span className="hidden sm:inline text-white/30">&bull;</span>
-            <a
-              href={DEV_LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#FFE3B3] hover:text-white hover:underline">
-              LinkedIn
-            </a>
-            <span className="hidden sm:inline text-white/30">&bull;</span>
-            <a
-              href="https://www.instagram.com/raviiiiii._0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#FFE3B3] hover:text-white hover:underline">
-              Instagram @raviiiiii._0
-            </a>
           </div>
         </div>
+
       </div>
     </footer>
   );

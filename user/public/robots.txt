@@ -137,5 +137,3 @@ Allow: /
 # DATA MAPS & AI DIRECTORIES
 # ────────────────────────────────────────────────────────────────────────────────
 Sitemap: https://gharkaorganic.com/sitemap.xml
-Sitemap: https://gharkaorganic.com/llms.txt
-Sitemap: https://gharkaorganic.com/llms-full.txt

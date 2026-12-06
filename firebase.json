@@ -1,5 +1,37 @@
 {
+  "hosting": {
+    "public": "user/dist",
+    "rewrites": [
+      { "source": "/sitemap.xml", "function": { "functionId": "generateSitemap", "region": "asia-south1" } },
+      { "source": "/robots.txt", "function": { "functionId": "generateRobots", "region": "asia-south1" } },
+      { "source": "/llms.txt", "function": { "functionId": "generateLlmsFeed", "region": "asia-south1" } },
+      { "source": "/llms-full.txt", "function": { "functionId": "generateLlmsFull", "region": "asia-south1" } },
+      { "source": "/merchant-feed.xml", "function": { "functionId": "generateMerchantFeed", "region": "asia-south1" } },
+      { "source": "**", "destination": "/index.html" }
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/buy-desi-ghee-online", "destination": "/product/a2-badri-cow-bilona-desi-ghee", "type": 301 },
+      { "source": "/raw-honey-uttarakhand", "destination": "/product/raw-himalayan-forest-honey", "type": 301 },
+      { "source": "/pahadi-achar-online", "destination": "/product/kumaoni-aam-ka-achar-mango-pickle", "type": 301 },
+      { "source": "/nimbu-achar-online", "destination": "/product/kumaoni-nimbu-achar-lemon-pickle", "type": 301 },
+      { "source": "/pahadi-products-online", "destination": "/product/kumaoni-bhang-ki-chutney-hemp-seed", "type": 301 },
+      { "source": "/product/ghar-ka-honey", "destination": "/product/raw-himalayan-forest-honey", "type": 301 },
+      { "source": "/product/ghar-ka-mirch-ka-achar-green-chilly-pickle", "destination": "/product/homemade-mirch-ka-achar-green-chilli-pickle", "type": 301 },
+      { "source": "/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies", "destination": "/product/pahadi-salt-pisyun-loon-dhaniya-garlic", "type": 301 },
+      { "source": "/collections/pickles", "destination": "/collections/pickles-chutneys", "type": 301 },
+      { "source": "/collections/ghee", "destination": "/collections/a2-desi-ghee", "type": 301 },
+      { "source": "/collections/honey", "destination": "/collections/raw-forest-honey", "type": 301 }
+    ],
+    "appAssociation": "AUTO"
+  },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
   }
 }
