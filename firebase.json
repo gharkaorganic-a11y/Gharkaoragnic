@@ -13,6 +13,7 @@
     "trailingSlash": false,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "redirects": [
+      { "source": "/products.xml", "destination": "/merchant-feed.xml", "type": 301 },
       { "source": "/buy-desi-ghee-online", "destination": "/product/a2-badri-cow-bilona-desi-ghee", "type": 301 },
       { "source": "/raw-honey-uttarakhand", "destination": "/product/raw-himalayan-forest-honey", "type": 301 },
       { "source": "/pahadi-achar-online", "destination": "/product/kumaoni-aam-ka-achar-mango-pickle", "type": 301 },

@@ -1,5 +1,5 @@
 import React from "react";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 
 const ReturnPolicyPage = () => {
   return (
@@ -9,8 +9,13 @@ const ReturnPolicyPage = () => {
         <title>Return & Refund Policy | GharKaOrganic</title>
         <meta
           name="description"
-          content="Read GharKaOrganic return and refund policy. Easy returns for damaged products, quick refunds, and customer-friendly support."
+          content="Read Ghar Ka Organic's return and refund policy. General food-product returns are not accepted; report damaged, defective, or incorrect orders within 48 hours."
         />
+        <link
+          rel="canonical"
+          href="https://gharkaorganic.com/pages/return-policy"
+        />
+        <meta name="robots" content="index, follow" />
       </Helmet>
 
       <div className="max-w-4xl mx-auto">
@@ -20,8 +25,8 @@ const ReturnPolicyPage = () => {
         </h1>
 
         <p className="text-center text-gray-600 mb-10">
-          We care about your satisfaction and ensure a smooth return and refund
-          process.
+          General returns are not accepted for food products. Contact us within
+          48 hours if your order arrives damaged, defective, or incorrect.
         </p>
 
         {/* CONTENT */}

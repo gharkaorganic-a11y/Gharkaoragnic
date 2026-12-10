@@ -14,7 +14,6 @@ import { Link } from "react-router-dom";
 import SITE_CONFIG from "../../../config/siteConfig";
 import BrandLogo from "../../../components/common/BrandLogo";
 import {
-  STORY_META_DESCRIPTION,
   STORY_SHORT_SUMMARY,
 } from "../../homepage/ourStoryContent";
 
@@ -28,15 +27,15 @@ const Footer = () => {
       links: [
         {
           name: "Mirch Ka Achar (Green Chilly Pickle)",
-        url: "/product/homemade-mirch-ka-achar-green-chilli-pickle",
+        url: "/product/ghar-ka-mirch-ka-achar-green-chilly-pickle",
         },
         {
           name: "GHAR KA HONEY",
-        url: "/product/raw-himalayan-forest-honey",
+        url: "/product/ghar-ka-honey",
         },
         {
           name: "Pahadi Salt with Dhaniya, Garlic & Green Chillies",
-        url: "/product/pahadi-salt-pisyun-loon-dhaniya-garlic",
+        url: "/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies",
         },
         { name: "Best Selling Products", url: "/shop/best-sellers" },
         { name: "All Organic Products", url: "/collections" },
@@ -50,8 +49,8 @@ const Footer = () => {
         { name: "Pahadi Blog & Stories", url: "/blogs" },
         { name: "Contact Us", url: "/contact" },
         { name: "Shipping Policy", url: "/pages/shipping" },
+        { name: "Return & Refund Policy", url: "/pages/return-policy" },
         { name: "Privacy Policy", url: "/pages/privacy-policy" },
-        { name: "Terms & Conditions", url: "/pages/terms" },
       ],
     },
   ];
@@ -60,7 +59,6 @@ const Footer = () => {
     <footer
       className="w-full font-sans text-[#F7EFE6] bg-[#8F6646]"
       role="contentinfo">
-      <meta name="description" content={STORY_META_DESCRIPTION} />
       {SITE_CONFIG?.logo ? null : null}
 
       {/* 1. ARTWORK BANNER */}
@@ -268,9 +266,9 @@ const Footer = () => {
                       Direct Email
                     </p>
                     <a
-                      href="mailto:care@gharkaorganic.com"
+                      href="mailto:gharkaorganic@gmail.com"
                       className="text-white hover:text-[#FFE3B3] font-medium transition block mt-0.5">
-                      care@gharkaorganic.com
+                      gharkaorganic@gmail.com
                     </a>
                   </div>
                 </div>

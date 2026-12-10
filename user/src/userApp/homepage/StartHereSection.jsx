@@ -1,10 +1,9 @@
 import React, { memo, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { productSections } from "../features/homepage/config/productCollection";
 import { preferredSlug, routeAliases } from "../features/p/utils/SECTIONKEY";
 import { DEFAULT_PRODUCTS } from "../features/search/siteUrlsIndex";
-import { productService } from "../features/product/services/ProductService";
+import { useProducts } from "../features/product/context/useProductContext";
 
 const MAX_CARDS = 8;
 
@@ -311,15 +310,7 @@ const StartHereSection = ({
   loading = false,
 }) => {
   const [activeTabKey, setActiveTabKey] = useState("nutrient-rich");
-
-  // Fetch general storeProducts so items without homepage collectionTypes tags also surface.
-  const { data: catalogPage, isLoading: catalogLoading } = useQuery({
-    queryKey: ["homepage", "start-here-catalog"],
-    queryFn: () => productService.getProducts({ pageSize: 24 }),
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 10,
-    retry: 1,
-  });
+  const { products: catalogProducts, loading: catalogLoading } = useProducts();
 
   const activeTab = useMemo(
     () => STARTER_TABS.find((t) => t.key === activeTabKey) || STARTER_TABS[0],
@@ -336,9 +327,9 @@ const StartHereSection = ({
     };
 
     allHomepageProducts.forEach(addProduct);
-    (catalogPage?.products ?? []).forEach(addProduct);
+    catalogProducts.forEach(addProduct);
     return [...byId.values()];
-  }, [allHomepageProducts, catalogPage]);
+  }, [allHomepageProducts, catalogProducts]);
 
   const fallbackCatalog = useMemo(
     () => buildVerifiedFallbackCatalog(productImages),

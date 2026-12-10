@@ -1,5 +1,13 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import { useCart } from "./userApp/features/cart/context/CartContext";
 
 /* ───────── EAGER ───────── */
 import UserLayout from "./userApp/layouts/UserLayout";
@@ -59,6 +67,9 @@ const WebsiteDeveloperPage = lazy(
   () => import("./userApp/pages/WebsiteDeveloperPage"),
 );
 const SearchPage = lazy(() => import("./userApp/pages/SearchPage"));
+const ReturnPolicyPage = lazyWithChunkRecovery(
+  () => import("./userApp/pages/ReturnPolicyPage"),
+);
 const CheckoutRoutes = lazy(() => import("./userApp/routes/CheckoutRoutes"));
 const OrderConfirmationPage = lazy(
   () => import("./userApp/components/pop-up/OrderConfirmationPage"),
@@ -102,6 +113,22 @@ const SafeCollectionPage = () => (
    CollectionPage handles slug resolution itself.
 ───────────────────────────────────────────── */
 const SEOCollectionRoute = () => <SafeCollectionPage />;
+const LegacyProductRedirect = () => {
+  const { slug } = useParams();
+  return <Navigate to={`/product/${slug}`} replace />;
+};
+
+const CartDrawerRoute = () => {
+  const { setCartOpen } = useCart();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setCartOpen(true);
+    navigate("/", { replace: true });
+  }, [navigate, setCartOpen]);
+
+  return null;
+};
 
 /* ══════════════════════════════════════════════
    APP ROUTES (OPTIMIZED)
@@ -148,6 +175,7 @@ const AppRoutes = () => (
         />
 
         <Route path="/shop/best-sellers" element={<BestSellersPage />} />
+        <Route path="/cart" element={<CartDrawerRoute />} />
 
         {/* PRODUCT DETAIL */}
         <Route
@@ -164,11 +192,12 @@ const AppRoutes = () => (
         {/* LEGACY */}
         <Route
           path="/products/:slug"
-          element={<Navigate to="/product/:slug" replace />}
+          element={<LegacyProductRedirect />}
         />
 
         {/* COLLECTION LISTING */}
         <Route path="/collections" element={<SafeCollectionPage />} />
+        <Route path="/collections/:slug" element={<SafeCollectionPage />} />
         <Route path="/all-products" element={<SafeCollectionPage />} />
         <Route path="/shop" element={<SafeCollectionPage />} />
 
@@ -176,6 +205,19 @@ const AppRoutes = () => (
         <Route path="/blogs" element={<BlogListPage />} />
         {/* POLICIES & PAGES */}
         <Route path="/pages/shipping" element={<ShippingPage />} />
+        <Route path="/pages/return-policy" element={<ReturnPolicyPage />} />
+        <Route
+          path="/shipping-policy"
+          element={<Navigate to="/pages/shipping" replace />}
+        />
+        <Route
+          path="/exchange-return-policy"
+          element={<Navigate to="/pages/return-policy" replace />}
+        />
+        <Route
+          path="/returns"
+          element={<Navigate to="/pages/return-policy" replace />}
+        />
         <Route path="/pages/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route
           path="/privacy-policy"
@@ -214,8 +256,6 @@ const AppRoutes = () => (
           path="/contact-us"
           element={<Navigate to="/contact" replace />}
         />
-        <Route path="/faq" element={<Navigate to="/faq" replace />} />
-
         {/* ─────────────────────────────────────────
            🚀 SINGLE SEO COLLECTION ROUTE (FIXED)
            ─────────────────────────────────────────

@@ -66,6 +66,11 @@ export const PRODUCT_FIELDS = {
   h1Heading: "",
   googleProductCategory: "",
   sku: "",
+  gtin: "",
+  mpn: "",
+  countryOfOrigin: "",
+  condition: "new",
+  identifierExists: "",
   labReportUrl: "",
   labReportLabel: "",
   saleValidFrom: null,
@@ -118,6 +123,11 @@ export const WRITABLE_FIELDS = [
   "h1Heading",
   "googleProductCategory",
   "sku",
+  "gtin",
+  "mpn",
+  "countryOfOrigin",
+  "condition",
+  "identifierExists",
   "labReportUrl",
   "labReportLabel",
   "saleValidFrom",
@@ -152,6 +162,19 @@ export const createEmptyProduct = () => ({
  * Validates a product payload before create/update.
  * Returns { valid: boolean, errors: string[] }
  */
+const isValidGtin = (value) => {
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(value)) return false;
+
+  let sum = 0;
+  let weight = 3;
+  for (let index = value.length - 2; index >= 0; index -= 1) {
+    sum += Number(value[index]) * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+
+  return (10 - (sum % 10)) % 10 === Number(value[value.length - 1]);
+};
+
 export const validateProduct = (product) => {
   const errors = [];
 
@@ -168,6 +191,27 @@ export const validateProduct = (product) => {
 
   const stock = Number(product.stock);
   if (isNaN(stock) || stock < 0) errors.push("Stock cannot be negative.");
+
+  const gtin = String(product.gtin ?? "").trim();
+  if (gtin && !isValidGtin(gtin)) {
+    errors.push("GTIN must be a valid 8, 12, 13, or 14 digit barcode.");
+  }
+
+  const mpn = String(product.mpn ?? "").trim();
+  const identifierExists = String(product.identifierExists ?? "")
+    .trim()
+    .toLowerCase();
+  if (identifierExists === "true" && !gtin && !mpn) {
+    errors.push("Enter a GTIN or MPN when manufacturer identifiers exist.");
+  }
+  if (identifierExists === "false" && (gtin || mpn)) {
+    errors.push("Remove GTIN and MPN when manufacturer identifiers do not exist.");
+  }
+
+  const condition = String(product.condition || "new").toLowerCase();
+  if (!["new", "used", "refurbished"].includes(condition)) {
+    errors.push("Choose a valid product condition.");
+  }
 
   return { valid: errors.length === 0, errors };
 };

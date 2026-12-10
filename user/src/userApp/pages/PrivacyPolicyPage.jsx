@@ -425,7 +425,7 @@ const PrivacyPolicyPage = () => {
                   Direct Email
                 </h3>
                 <p className="text-xs text-neutral-600 mt-1 truncate">
-                  care@gharkaorganic.com
+                  gharkaorganic@gmail.com
                 </p>
                 <span className="text-[10px] text-neutral-400 block mt-0.5">
                   Replies within 24 hours

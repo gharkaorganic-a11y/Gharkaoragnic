@@ -35,7 +35,7 @@ const ResponsiveBanner = ({
         width={1500}
         height={500}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        fetchpriority={priority ? "high" : "auto"}
         decoding="async"
         style={{ aspectRatio: "3 / 1" }} // Fallback + prevents CLS
       />

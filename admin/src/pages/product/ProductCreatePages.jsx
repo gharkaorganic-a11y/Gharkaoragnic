@@ -28,6 +28,7 @@ import { COLLECTIONS } from "../../constants/collections";
 import { useProductForm } from "../../components/productManage/hook/useProductForm";
 
 import ProductInfoCard from "../../components/productManage/createProduct/productForm/ProductInfoCard";
+import GoogleShoppingCard from "../../components/productManage/createProduct/productForm/GoogleShoppingCard";
 import PriceInventoryCard from "../../components/productManage/createProduct/productForm/PriceInventoryCard";
 import SizesCard from "../../components/productManage/createProduct/productForm/SizesCard";
 import ProductImageCard from "../../components/productManage/createProduct/productForm/ProductImageCard";
@@ -380,6 +381,10 @@ const ProductCreatePage = () => {
           {/* RIGHT — sidebar */}
           <div className="w-full lg:w-[420px] space-y-6">
             <ProductStatusCard product={product} setProduct={setProduct} />
+            <GoogleShoppingCard
+              product={product}
+              handleChange={handleChange}
+            />
             <ProductOrganizationCard
               product={product}
               setProduct={setProduct}

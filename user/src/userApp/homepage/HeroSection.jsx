@@ -62,7 +62,7 @@ const HeroSection = () => {
             <img
               src={slide.image}
               alt={slide.alt}
-              fetchPriority={index === 0 ? "high" : "auto"}
+              fetchpriority={index === 0 ? "high" : "auto"}
               className="h-full w-full object-cover object-center"
             />
           </Link>

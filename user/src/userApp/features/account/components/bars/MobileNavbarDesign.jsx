@@ -10,6 +10,7 @@ import NavbarDropdown from "../dropdown/NavbarDropdwown";
 import { productSections } from "../../../homepage/config/productCollection";
 import { useCart } from "../../../../features/cart/context/CartContext";
 import BrandLogo from "../../../../../components/common/BrandLogo";
+import CartNotificationButton from "./CartNotificationButton";
 
 // Compact black dot badge matching screenshot
 const BadgeCount = ({ count }) => {
@@ -60,7 +61,7 @@ const MobileNavbar = ({ cartCount = 0 }) => {
               className="absolute left-1/2 -translate-x-1/2"
             />
 
-            {/* RIGHT: SEARCH & CART (NO PROFILE ICON) */}
+            {/* RIGHT: SEARCH, NOTIFICATIONS & CART */}
             <div className="flex items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
@@ -69,6 +70,8 @@ const MobileNavbar = ({ cartCount = 0 }) => {
                 className="p-2 rounded-full text-[#121212] active:bg-gray-100 active:scale-95 transition-all duration-150">
                 <MagnifyingGlassIcon className="h-6 w-6 stroke-[1.75]" />
               </button>
+
+              <CartNotificationButton />
 
               <button
                 type="button"

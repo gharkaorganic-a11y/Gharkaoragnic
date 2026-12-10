@@ -8,6 +8,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useCart } from "../../../../features/cart/context/CartContext";
 import BrandLogo from "../../../../../components/common/BrandLogo";
+import CartNotificationButton from "./CartNotificationButton";
 
 const DesktopNavbar = ({ cartCount = 0 }) => {
   const navigate = useNavigate();
@@ -206,6 +207,8 @@ const DesktopNavbar = ({ cartCount = 0 }) => {
               aria-hidden="true"
             />
           </button>
+
+          <CartNotificationButton />
 
           <button
             type="button"

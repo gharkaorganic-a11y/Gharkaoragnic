@@ -47,65 +47,6 @@ const isPersistentFresh = (persistent, key, now) => {
    SERVICE
 ───────────────────────────── */
 export const homepageService = {
-
-  /* ───────── PRODUCTS BY COLLECTION ───────── */
-  // Requires products in Firestore to have:
-  //   collectionTypes: ["new", "pickle", "honey", ...]
-  async getProductsByCollection(type, size = 8) {
-    const key = `products-v4-${type}-${size}`;
-    const now = Date.now();
-
-    if (isMemoryFresh(key, now)) return memoryCache.get(key).data;
-
-    const persistent = loadPersistentCache();
-    if (isPersistentFresh(persistent, key, now)) {
-      memoryCache.set(key, persistent[key]);
-      return persistent[key].data;
-    }
-
-    // BUG FIX: dedupe — if a fetch for this key is already in-flight, return it
-    if (promiseCache.has(key)) return promiseCache.get(key);
-
-    const promise = (async () => {
-      try {
-        const cleanType = type.toLowerCase().trim();
-
-        const qRef = query(
-          collection(db, "storeProducts"),
-          where("collectionTypes", "array-contains", cleanType),
-        );
-
-        const snap = await getDocs(qRef);
-        const products = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((product) => product.isDeleted !== true && product.isActive !== false)
-          .sort((a, b) => {
-            const time = (value) =>
-              value?.toMillis?.() ??
-              (typeof value?.seconds === "number" ? value.seconds * 1000 : 0);
-            return time(b.createdAt) - time(a.createdAt);
-          })
-          .slice(0, size);
-
-        memoryCache.set(key, { data: products, timestamp: now });
-        savePersistentCache(key, products);
-
-        return products;
-      } catch (err) {
-        console.error(`[homepageService] getProductsByCollection(${type}):`, err.message);
-        const staleProducts =
-          memoryCache.get(key)?.data ?? persistent[key]?.data;
-        if (Array.isArray(staleProducts)) return staleProducts;
-        throw err;
-      } finally {
-        promiseCache.delete(key);
-      }
-    })();
-
-    promiseCache.set(key, promise);
-    return promise;
-  },
-
   /* ───────── CATEGORIES ───────── */
   async getHomepageCategories() {
     const key = "categories";

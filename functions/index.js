@@ -12,6 +12,20 @@ const esc = (value = "") =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
+const isValidGtin = (value) => {
+  const digits = String(value ?? "").trim();
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits)) return false;
+
+  let sum = 0;
+  let weight = 3;
+  for (let index = digits.length - 2; index >= 0; index -= 1) {
+    sum += Number(digits[index]) * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+
+  return (10 - (sum % 10)) % 10 === Number(digits[digits.length - 1]);
+};
+
 const setCache = (res, seconds = 3600) =>
   res.set(
     "Cache-Control",
@@ -38,7 +52,7 @@ async function getSettings() {
         state: "Uttarakhand",
         pinCode: "263002",
         primaryPhone: "+91 9897447525",
-        supportEmail: "care@gharkaorganic.com",
+        supportEmail: "gharkaorganic@gmail.com",
         shippingRuleText: "Free Shipping Across India on Orders Above ₹499",
       };
 }
@@ -150,7 +164,7 @@ async function llmsFeed(full) {
     "",
     `- Brand: ${settings.brandName || "Ghar Ka Organic"}`,
     `- Origin: ${settings.legalAddress || "Ward No. 2, Nalni"}, ${settings.city || "Nainital"}, ${settings.state || "Uttarakhand"} ${settings.pinCode || "263002"}, India`,
-    `- Support: ${settings.primaryPhone || "+91 9897447525"} | ${settings.supportEmail || "care@gharkaorganic.com"}`,
+    `- Support: ${settings.primaryPhone || "+91 9897447525"} | ${settings.supportEmail || "gharkaorganic@gmail.com"}`,
     `- Shipping: ${settings.shippingRuleText || "Free Shipping Across India on Orders Above ₹499"}`,
   ];
   if (settings.fssaiLicenseNumber) {
@@ -212,14 +226,97 @@ export const generateMerchantFeed = onRequest(
       getPublished("storeProducts"),
     ]);
     const items = products
-      .filter((item) => item.slug)
+      .filter(
+        (item) =>
+          item.slug &&
+          item.name &&
+          Number(item.price) > 0 &&
+          (item.banner || item.images?.length),
+      )
       .map((item) => {
-        const price = Number(item.price || 0).toFixed(2);
+        const salePrice = Number(item.price);
+        const originalPrice = Number(item.originalPrice || item.price);
+        const hasSalePrice = originalPrice > salePrice;
+        const price = (hasSalePrice ? originalPrice : salePrice).toFixed(2);
         const availability =
           Number(item.stock ?? 0) > 0 ? "in_stock" : "out_of_stock";
-        const image = item.images?.[0] || item.banner || "";
-        return `<item><g:id>${esc(item.sku || item.id)}</g:id><title>${esc(item.name)}</title><description>${esc(item.shortDescription || item.description || "")}</description><link>${BASE_URL}/product/${encodeURIComponent(item.slug)}</link><g:image_link>${esc(image)}</g:image_link><g:availability>${availability}</g:availability><g:price>${price} INR</g:price><g:brand>${esc(item.brand || settings.brandName || "Ghar Ka Organic")}</g:brand><g:condition>new</g:condition></item>`;
+        const imageCandidates = [
+          item.banner,
+          ...(Array.isArray(item.images) ? item.images : []),
+        ].filter((url, index, urls) => {
+          return (
+            typeof url === "string" &&
+            /^https?:\/\//i.test(url) &&
+            urls.indexOf(url) === index
+          );
+        });
+        const image = imageCandidates[0];
+        if (!image) return "";
+
+        const condition = ["new", "used", "refurbished"].includes(
+          String(item.condition || "new").toLowerCase(),
+        )
+          ? String(item.condition || "new").toLowerCase()
+          : "new";
+        const identifierExists = String(item.identifierExists ?? "")
+          .trim()
+          .toLowerCase();
+        const validIdentifierExists = ["true", "false"].includes(
+          identifierExists,
+        )
+          ? identifierExists
+          : "";
+        const size =
+          Array.isArray(item.sizes) && item.sizes.length === 1
+            ? item.sizes[0]
+            : "";
+        const color =
+          Array.isArray(item.colors) && item.colors.length === 1
+            ? item.colors[0]
+            : "";
+        const highlights = String(item.benefits || "")
+          .split(/\r?\n/)
+          .map((highlight) => highlight.trim())
+          .filter((highlight) => highlight.length > 0 && highlight.length <= 150)
+          .slice(0, 10);
+        const productFields = [
+          ["g:id", item.id],
+          ["g:title", item.name],
+          ["g:description", item.shortDescription || item.description],
+          ["g:link", `${BASE_URL}/product/${encodeURIComponent(item.slug)}`],
+          ["g:image_link", image],
+          ["g:availability", availability],
+          ["g:price", `${price} INR`],
+          ...(hasSalePrice ? [["g:sale_price", `${salePrice.toFixed(2)} INR`]] : []),
+          ["g:brand", item.brand || settings.brandName || "Ghar Ka Organic"],
+          ["g:condition", condition],
+          ["g:google_product_category", item.googleProductCategory],
+          ["g:gtin", isValidGtin(item.gtin) ? item.gtin : ""],
+          ["g:mpn", item.mpn],
+          ["g:material", item.material],
+          ["g:size", size],
+          ["g:color", color],
+          ["g:identifier_exists", validIdentifierExists],
+        ];
+        const productXml = productFields
+          .map(([tag, value]) =>
+            value == null || String(value).trim() === ""
+              ? ""
+              : `<${tag}>${esc(value)}</${tag}>`,
+          )
+          .join("");
+        const additionalImages = imageCandidates
+          .filter((url) => url !== image)
+          .slice(0, 10)
+          .map((url) => `<g:additional_image_link>${esc(url)}</g:additional_image_link>`)
+          .join("");
+        const highlightXml = highlights
+          .map((highlight) => `<g:product_highlight>${esc(highlight)}</g:product_highlight>`)
+          .join("");
+
+        return `<item>${productXml}${additionalImages}${highlightXml}</item>`;
       })
+      .filter(Boolean)
       .join("");
     res.send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0"><channel><title>Ghar Ka Organic</title><link>${BASE_URL}</link><description>Live Ghar Ka Organic product catalog</description>${items}</channel></rss>`,

@@ -12,7 +12,7 @@ import {
   StarIcon,
 } from "@heroicons/react/24/solid";
 import { useCart } from "../../features/cart/context/CartContext";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 /* ─── Indian Currency Formatter (Matching RelatedProducts e.g. 449 -> 449.00) ─── */
 const formatPrice = (val) => {
@@ -38,26 +38,27 @@ const getProductWeight = (product) => {
 /* ─────────────────────────────────────────────────────────────
    ProductCard - Matches RelatedProducts Typography & Aesthetics
 ───────────────────────────────────────────────────────────── */
-const ProductCard = ({ product, index = 0, compact = true }) => {
+const ProductCard = ({ product }) => {
   const [isAdded, setIsAdded] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const timerRef = useRef(null);
 
   const { addToCart, syncing: cartSyncing } = useCart();
-  const navigate = useNavigate();
 
   const mainImage = product.banner || product.images?.[0];
   const price = Number(product.price || 0);
   const originalPrice = Number(product.originalPrice ?? product.mrp ?? 0);
+  const productUrl = `/product/${product.slug || product.id}`;
 
   const discount = useMemo(() => {
     if (!originalPrice || !price || originalPrice <= price) return 0;
     return Math.round(((originalPrice - price) / originalPrice) * 100);
   }, [originalPrice, price]);
 
-  const rating = Number(product.rating || 4.8);
-  const reviews = Number(product.reviews ?? product.totalReviews ?? 42);
+  const rating = Number(product.rating ?? 0);
+  const reviewCount = Number(product.totalReviews ?? product.reviewCount ?? 0);
   const weight = useMemo(() => getProductWeight(product), [product]);
+  const hasCustomerRating = rating > 0 && reviewCount > 0;
 
   const isSharkTank =
     Boolean(product.isSharkTank) ||
@@ -65,17 +66,13 @@ const ProductCard = ({ product, index = 0, compact = true }) => {
     (Array.isArray(product.tags) &&
       product.tags.some((t) => String(t).toLowerCase().includes("shark")));
 
-  const isSellingFast =
-    Boolean(product.sellingFast) ||
-    Boolean(product.isBestSeller) ||
-    (rating >= 4.7 && reviews >= 40) ||
-    index === 0;
+  const productBadge = product.sellingFast
+    ? "Selling fast"
+    : product.isBestSeller
+      ? "Best seller"
+      : "";
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
-
-  const handleNavigate = useCallback(() => {
-    navigate(`/product/${product.slug || product.id}`);
-  }, [navigate, product.slug, product.id]);
 
   const handleAddToCart = useCallback(
     async (e) => {
@@ -111,11 +108,12 @@ const ProductCard = ({ product, index = 0, compact = true }) => {
   );
 
   return (
-    <article
-      onClick={handleNavigate}
-      className="group flex flex-col h-full w-full text-left bg-white rounded-xl cursor-pointer select-none transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#315c3c]">
+    <article className="group flex h-full w-full flex-col text-left">
         {/* ── IMAGE WRAPPER ── */}
-        <div className="relative w-full aspect-square bg-[#faf9f5]/50 sm:bg-transparent rounded-2xl sm:rounded-none overflow-hidden flex items-center justify-center p-3 sm:p-5">
+        <Link
+          to={productUrl}
+          aria-label={`View ${product.name}`}
+          className="relative flex w-full aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#faf9f5]/50 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#315c3c] sm:rounded-none sm:bg-transparent sm:p-5">
           {/* Skeleton while image loads */}
           {!imgLoaded && (
             <div className="absolute inset-0 bg-[#f4f2e9] animate-pulse rounded-xl" />
@@ -150,10 +148,10 @@ const ProductCard = ({ product, index = 0, compact = true }) => {
           )}
 
           {/* ── Selling Fast Pill (Bottom of Image #D89C3A) ── */}
-          {isSellingFast && (
+          {productBadge && (
             <div className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-10 inline-flex items-center gap-1 bg-[#D89C3A] text-white text-[9px] sm:text-[10px] font-medium px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs pointer-events-none">
               <span className="text-[10px] sm:text-[11px] leading-none">⚡</span>
-              <span>Selling Fast</span>
+              <span>{productBadge}</span>
             </div>
           )}
 
@@ -175,37 +173,41 @@ const ProductCard = ({ product, index = 0, compact = true }) => {
               Ghar Ka Organic
             </div>
           )}
-        </div>
+        </Link>
 
         {/* ── PRODUCT DETAILS (Matching RelatedProducts Typography) ── */}
         <div className="mt-3 sm:mt-4 space-y-1 sm:space-y-1.5 flex flex-col flex-1">
-          {/* Title */}
-          <h3 className="text-xs sm:text-sm md:text-[15px] font-normal sm:font-medium text-gray-800 line-clamp-2 leading-snug group-hover:text-[#315c3c] transition-colors">
-            {product.name}
-          </h3>
+          <Link
+            to={productUrl}
+            className="block rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#315c3c]">
+            <h3 className="text-xs sm:text-sm md:text-[15px] font-normal sm:font-medium text-gray-800 line-clamp-2 leading-snug group-hover:text-[#315c3c] transition-colors">
+              {product.name}
+            </h3>
 
-          {/* Star Rating & Review Count */}
-          <div className="flex items-center gap-1.5 text-xs sm:text-sm pt-0.5">
-            <StarIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F59E0B] fill-current shrink-0" />
-            <span className="font-bold text-gray-900 text-xs sm:text-sm">
-              {rating.toFixed(1)}
-            </span>
-            <span className="text-gray-500 font-normal text-xs sm:text-sm">
-              ({reviews > 0 ? reviews.toLocaleString("en-IN") : "0"} reviews)
-            </span>
-          </div>
-
-          {/* Price Line (Matching Reference: Rs. 449.00  Rs. 640.00) */}
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-0.5">
-            <span className="text-sm sm:text-base font-medium text-gray-900">
-              Rs. {formatPrice(price)}
-            </span>
-            {originalPrice > price && (
-              <span className="text-xs sm:text-sm text-gray-400 line-through font-normal">
-                Rs. {formatPrice(originalPrice)}
-              </span>
+            {hasCustomerRating && (
+              <div className="flex items-center gap-1.5 pt-1 text-xs sm:text-sm">
+                <StarIcon className="h-3.5 w-3.5 shrink-0 fill-current text-[#F59E0B] sm:h-4 sm:w-4" />
+                <span className="text-xs font-bold text-gray-900 sm:text-sm">
+                  {rating.toFixed(1)}
+                </span>
+                <span className="text-xs font-normal text-gray-500 sm:text-sm">
+                  ({reviewCount.toLocaleString("en-IN")} reviews)
+                </span>
+              </div>
             )}
-          </div>
+
+            {/* Price Line (Matching Reference: Rs. 449.00  Rs. 640.00) */}
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-1">
+              <span className="text-sm font-medium text-gray-900 sm:text-base">
+                Rs. {formatPrice(price)}
+              </span>
+              {originalPrice > price && (
+                <span className="text-xs font-normal text-gray-400 line-through sm:text-sm">
+                  Rs. {formatPrice(originalPrice)}
+                </span>
+              )}
+            </div>
+          </Link>
 
           {/* Add to Cart Button */}
           <div className="mt-auto pt-2.5">
@@ -213,27 +215,27 @@ const ProductCard = ({ product, index = 0, compact = true }) => {
               type="button"
               onClick={handleAddToCart}
               disabled={cartSyncing || isAdded}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-lg py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#315c3c]/30 active:scale-[0.98] disabled:opacity-70 ${
+              className={`flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#315c3c]/30 active:scale-[0.98] disabled:opacity-70 sm:py-2.5 sm:text-sm ${
                 isAdded
                   ? "bg-[#47724d] text-white"
                   : "bg-[#315c3c] text-white hover:bg-[#25482f]"
               }`}>
               {isAdded ? (
                 <>
-                  <CheckIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <CheckIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>Added</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBagIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <ShoppingBagIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>Add to cart</span>
                 </>
               )}
             </button>
           </div>
         </div>
-      </article>
-    );
-  };
+    </article>
+  );
+};
 
 export default memo(ProductCard);

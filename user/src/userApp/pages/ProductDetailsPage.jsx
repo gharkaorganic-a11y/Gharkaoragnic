@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   Minus,
   Plus,
@@ -18,10 +18,7 @@ import {
 } from "lucide-react";
 
 /* HOOKS */
-import {
-  useProductBySlug,
-  useRelatedProducts,
-} from "../features/product/hook/useProducts";
+import { useProducts } from "../features/product/context/useProductContext";
 import { useCart } from "../features/cart/context/CartContext";
 
 /* COMPONENTS */
@@ -33,42 +30,24 @@ import CustomerReviewsSectionNew from "../reviews/componenst/CustomerReviewsSect
 
 const WEBSITE_URL = "https://gharkaorganic.com";
 const DEFAULT_BRAND_NAME = "Ghar Ka Organic";
-
-const MERCHANT_RETURN_POLICY = {
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: "IN",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 7,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: "https://schema.org/FreeReturn",
+const SCHEMA_CONDITIONS = {
+  new: "https://schema.org/NewCondition",
+  used: "https://schema.org/UsedCondition",
+  refurbished: "https://schema.org/RefurbishedCondition",
 };
 
-const OFFER_SHIPPING_DETAILS = {
-  "@type": "OfferShippingDetails",
-  shippingRate: {
-    "@type": "MonetaryAmount",
-    value: "0.00",
-    currency: "INR",
-  },
-  shippingDestination: {
-    "@type": "DefinedRegion",
-    addressCountry: "IN",
-  },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: {
-      "@type": "QuantitativeValue",
-      minValue: 0,
-      maxValue: 1,
-      unitCode: "DAY",
-    },
-    transitTime: {
-      "@type": "QuantitativeValue",
-      minValue: 4,
-      maxValue: 7,
-      unitCode: "DAY",
-    },
-  },
+const isValidGtin = (value) => {
+  const digits = String(value || "").trim();
+  if (!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits)) return false;
+
+  let sum = 0;
+  let weight = 3;
+  for (let index = digits.length - 2; index >= 0; index -= 1) {
+    sum += Number(digits[index]) * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+
+  return (10 - (sum % 10)) % 10 === Number(digits[digits.length - 1]);
 };
 
 /* ----------------------------------
@@ -108,34 +87,38 @@ const ErrorState = ({ navigate }) => (
 
 const ProductRating = ({ rating, total, onClick }) => {
   const average = Number(rating) || 0;
+  const hasReviews = Number(total) > 0 && average > 0;
 
   return (
     <button
       type="button"
       onClick={onClick}
       className="flex flex-wrap items-center gap-2 text-xs sm:text-sm group cursor-pointer">
-      <span className="flex items-center gap-0.5">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            size={15}
-            className={
-              star <= Math.round(average)
-                ? "fill-[#F59E0B] text-[#F59E0B]"
-                : "fill-gray-200 text-gray-200"
-            }
-          />
-        ))}
-      </span>
+      {hasReviews && (
+        <>
+          <span className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <Star
+                key={star}
+                size={15}
+                className={
+                  star <= Math.round(average)
+                    ? "fill-[#F59E0B] text-[#F59E0B]"
+                    : "fill-gray-200 text-gray-200"
+                }
+              />
+            ))}
+          </span>
 
-      <span className="font-bold text-gray-900">{average.toFixed(1)}</span>
-
-      <span className="text-gray-300">|</span>
+          <span className="font-bold text-gray-900">{average.toFixed(1)}</span>
+          <span className="text-gray-300">|</span>
+        </>
+      )}
 
       <span className="text-gray-600 font-normal group-hover:text-[#315c3c] group-hover:underline transition-colors">
-        {total > 0
-          ? `${total.toLocaleString("en-IN")} Customer Reviews`
-          : "Verified Customer Reviews"}
+        {hasReviews
+          ? `${Number(total).toLocaleString("en-IN")} Customer Reviews`
+          : "Be the first to review"}
       </span>
     </button>
   );
@@ -158,16 +141,60 @@ const ProductDetailsPage = () => {
   const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const [reviewSummary, setReviewSummary] = useState(null);
 
-  /* DATA FETCHING */
+  /* CENTRALIZED PRODUCT DATA */
   const {
-    data: product,
-    isLoading: productLoading,
-    isError: productError,
-  } = useProductBySlug(slug);
+    products,
+    productsBySlug,
+    loading: productLoading,
+    error: productError,
+  } = useProducts();
 
-  const { data: relatedProducts = [], isLoading: relatedLoading } =
-    useRelatedProducts(product, 4);
+  const product = productsBySlug[String(slug)] || null;
+  const reviewStats = useMemo(() => {
+    if (reviewSummary?.productId === product?.id) {
+      return {
+        average: reviewSummary.average,
+        total: reviewSummary.total,
+      };
+    }
+
+    return {
+      average: Number(product?.rating || 0),
+      total: Number(product?.totalReviews || 0),
+    };
+  }, [product, reviewSummary]);
+  const handleReviewStatsChange = useCallback(
+    (stats) => {
+      setReviewSummary({ ...stats, productId: product?.id });
+    },
+    [product?.id],
+  );
+  const stockCount = Number(product?.stock ?? 0);
+  const isOutOfStock = stockCount <= 0;
+  const relatedLoading = productLoading;
+  const relatedProducts = useMemo(() => {
+    if (!product) return [];
+    const collections = Array.isArray(product.collectionTypes)
+      ? product.collectionTypes
+      : product.collectionTypes
+        ? [product.collectionTypes]
+        : [];
+
+    return products
+      .filter((item) => item.id !== product.id)
+      .sort((a, b) => {
+        const aMatch = collections.some((type) =>
+          (a.collectionTypes || []).includes?.(type),
+        );
+        const bMatch = collections.some((type) =>
+          (b.collectionTypes || []).includes?.(type),
+        );
+        return Number(bMatch) - Number(aMatch);
+      })
+      .slice(0, 4);
+  }, [products, product]);
 
   /* EFFECTS */
   useEffect(() => {
@@ -188,7 +215,7 @@ const ProductDetailsPage = () => {
 
   /* ADD TO CART */
   const handleAddToCart = async () => {
-    if (isAdding || product.stock === 0) return;
+    if (isAdding || !product || isOutOfStock) return;
 
     setIsAdding(true);
     try {
@@ -209,7 +236,7 @@ const ProductDetailsPage = () => {
 
   /* BUY IT NOW (Instant Checkout) */
   const handleBuyNow = async () => {
-    if (isBuyingNow || product.stock === 0) return;
+    if (isBuyingNow || !product || isOutOfStock) return;
 
     setIsBuyingNow(true);
     try {
@@ -267,31 +294,9 @@ const ProductDetailsPage = () => {
 
   const faqItems = useMemo(() => {
     if (!product) return [];
-    if (Array.isArray(product.faq) && product.faq.length > 0) {
-      return product.faq;
-    }
-    return [
-      {
-        question: `How is Ghar Ka Organic ${product.name} prepared?`,
-        answer:
-          "Prepared in small artisanal batches in Nainital, Uttarakhand using authentic Himalayan recipes, unadulterated ingredients, and zero synthetic chemical preservatives.",
-      },
-      {
-        question:
-          "How long does shipping take and is Cash on Delivery available?",
-        answer:
-          "All orders are dispatched within 24-48 hours directly from Uttarakhand with free shipping across India. Delivery takes 4-7 business days. Cash on Delivery (COD) is available at checkout.",
-      },
-      {
-        question: "What is the shelf life and how should I store this product?",
-        answer: `The shelf life is ${product.shelfLife || "12 months"}. Store in a clean, dry place away from direct moisture and always use a clean, dry spoon.`,
-      },
-      {
-        question: "What if the product arrives damaged during transit?",
-        answer:
-          "We use shock-absorbent eco-friendly packaging. In the rare event of transit damage, message us on WhatsApp with a photo and we will send a free immediate replacement.",
-      },
-    ];
+    return (Array.isArray(product.faq) ? product.faq : []).filter(
+      (item) => item?.question?.trim() && item?.answer?.trim(),
+    );
   }, [product]);
 
   /* STRUCTURED DATA (JSON-LD) */
@@ -301,9 +306,14 @@ const ProductDetailsPage = () => {
     const productUrl =
       product.canonicalUrl ||
       `${WEBSITE_URL}/product/${product.slug || product.id}`;
-    const currentPrice = Number(product.price || 0).toFixed(2);
-    const isInStock = Number(product.stock ?? 1) > 0;
+    const numericPrice = Number(product.price || 0);
+    if (numericPrice <= 0) return null;
+
+    const currentPrice = numericPrice.toFixed(2);
+    const isInStock = Number(product.stock ?? 0) > 0;
     const brandName = product.brand || DEFAULT_BRAND_NAME;
+    const condition =
+      SCHEMA_CONDITIONS[String(product.condition || "new").toLowerCase()];
 
     const baseOffer = {
       "@type": "Offer",
@@ -313,18 +323,15 @@ const ProductDetailsPage = () => {
       availability: isInStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition",
+      itemCondition: condition,
       seller: { "@id": `${WEBSITE_URL}/#organization` },
-      hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
-      shippingDetails: OFFER_SHIPPING_DETAILS,
     };
 
-    const ratingNum = Number(product.rating || 0);
-    const totalReviewsNum = Number(product.totalReviews || 0);
-
-    const ratingAndReviewFields = {};
+    const ratingNum = Number(reviewStats.average || 0);
+    const totalReviewsNum = Number(reviewStats.total || 0);
+    const productFields = {};
     if (ratingNum > 0 && totalReviewsNum > 0) {
-      ratingAndReviewFields.aggregateRating = {
+      productFields.aggregateRating = {
         "@type": "AggregateRating",
         ratingValue: ratingNum.toFixed(1),
         reviewCount: String(totalReviewsNum),
@@ -333,119 +340,91 @@ const ProductDetailsPage = () => {
       };
     }
 
-    if (Array.isArray(product.reviews) && product.reviews.length > 0) {
-      const validReviews = product.reviews
-        .filter((r) => Number(r?.rating) > 0 && (r?.comment || r?.reviewBody))
-        .slice(0, 5)
-        .map((r) => ({
-          "@type": "Review",
-          author: {
-            "@type": "Person",
-            name: r.userName || r.author || "Verified Buyer",
-          },
-          datePublished: r.createdAt
-            ? new Date(r.createdAt).toISOString().split("T")[0]
-            : "2026-11-01",
-          reviewBody: r.comment || r.reviewBody,
-          reviewRating: {
-            "@type": "Rating",
-            ratingValue: String(r.rating),
-            bestRating: "5",
-            worstRating: "1",
-          },
-        }));
-
-      if (validReviews.length > 0) {
-        ratingAndReviewFields.review = validReviews;
-      }
+    const gtin = isValidGtin(product.gtin) ? String(product.gtin).trim() : "";
+    const gtinProperty = {
+      8: "gtin8",
+      12: "gtin12",
+      13: "gtin13",
+      14: "gtin14",
+    }[gtin.length];
+    if (gtinProperty && /^\d+$/.test(gtin)) {
+      productFields[gtinProperty] = gtin;
     }
 
-    const productEntity =
-      Array.isArray(product.sizes) && product.sizes.length > 1
-        ? {
-            "@type": "ProductGroup",
-            "@id": `${productUrl}#productgroup`,
+    const productEntity = {
+      "@type": "Product",
+      "@id": `${productUrl}#product`,
+      name: product.name,
+      description: product.shortDescription || product.description || undefined,
+      url: productUrl,
+      image: allImages.length > 0 ? allImages : undefined,
+      brand: { "@type": "Brand", name: brandName },
+      sku: product.sku || undefined,
+      mpn: product.mpn || undefined,
+      category: product.googleProductCategory || undefined,
+      countryOfOrigin: product.countryOfOrigin
+        ? { "@type": "Country", name: product.countryOfOrigin }
+        : undefined,
+      size:
+        Array.isArray(product.sizes) && product.sizes.length === 1
+          ? product.sizes[0]
+          : undefined,
+      additionalProperty:
+        Array.isArray(product.sizes) && product.sizes.length > 1
+          ? [
+              {
+                "@type": "PropertyValue",
+                name: "Available sizes",
+                value: product.sizes.join(", "),
+              },
+            ]
+          : undefined,
+      offers: baseOffer,
+      ...productFields,
+    };
+
+    const graph = [
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${productUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${WEBSITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
             name: product.name,
-            description:
-              product.shortDescription ||
-              product.description ||
-              `${product.name} from ${brandName}`,
-            url: productUrl,
-            image: allImages.length > 0 ? allImages : undefined,
-            brand: { "@type": "Brand", name: brandName },
-            productGroupID: String(product.id || product.slug || product.name),
-            variesBy: ["https://schema.org/size"],
-            hasVariant: product.sizes.map((sz, idx) => ({
-              "@type": "Product",
-              "@id": `${productUrl}#variant-${idx + 1}`,
-              sku: product.id
-                ? `${product.id}-${sz}`
-                : `${product.slug}-${idx + 1}`,
-              name: `${product.name} - ${sz}`,
-              size: String(sz),
-              image: allImages.length > 0 ? allImages : undefined,
-              brand: { "@type": "Brand", name: brandName },
-              countryOfOrigin: { "@type": "Country", name: "India" },
-              category: product.category || "Organic Food Products",
-              offers: baseOffer,
-              ...ratingAndReviewFields,
-            })),
-          }
-        : {
-            "@type": "Product",
-            "@id": `${productUrl}#product`,
-            sku: String(product.id || product.slug || ""),
-            name: product.name,
-            description:
-              product.shortDescription ||
-              product.description ||
-              `${product.name} from ${brandName}`,
-            url: productUrl,
-            image: allImages.length > 0 ? allImages : undefined,
-            brand: { "@type": "Brand", name: brandName },
-            countryOfOrigin: { "@type": "Country", name: "India" },
-            category: product.category || "Organic Food Products",
-            offers: baseOffer,
-            ...ratingAndReviewFields,
-          };
+            item: productUrl,
+          },
+        ],
+      },
+      productEntity,
+    ];
+
+    if (faqItems.length > 0) {
+      graph.push({
+        "@type": "FAQPage",
+        "@id": `${productUrl}#faq`,
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.question.trim(),
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer.trim(),
+          },
+        })),
+      });
+    }
 
     return {
       "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "BreadcrumbList",
-          "@id": `${productUrl}#breadcrumb`,
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "Home",
-              item: `${WEBSITE_URL}/`,
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: product.name,
-              item: productUrl,
-            },
-          ],
-        },
-        productEntity,
-        {
-          "@type": "FAQPage",
-          "@id": `${productUrl}#faq`,
-          mainEntity: faqItems.map((item) => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: item.answer,
-            },
-          })),
-        },
-      ],
+      "@graph": graph,
     };
-  }, [product, allImages, faqItems]);
+  }, [product, allImages, faqItems, reviewStats]);
 
   /* LOADING / ERROR */
   if (productLoading) return <LoadingSkeleton />;
@@ -461,20 +440,36 @@ const ProductDetailsPage = () => {
       ? Math.round(((originalPrice - price) / originalPrice) * 100)
       : 0;
 
-  const reviewStats = {
-    average: Number(product.rating || 5.0).toFixed(1),
-    total: Number(product.totalReviews || 0),
-  };
-
   const seoDescription =
     product.metaDescription ||
     product.shortDescription ||
-    `Buy authentic ${product.name} handcrafted in Uttarakhand from Ghar Ka Organic.`;
+    product.description?.slice(0, 160) ||
+    `View ${product.name} product details and current price from ${product.brand || DEFAULT_BRAND_NAME}.`;
 
   const canonicalUrl =
-    product.canonicalUrl || `${WEBSITE_URL}/product/${product.slug}`;
+    product.canonicalUrl ||
+    `${WEBSITE_URL}/product/${product.slug || product.id}`;
 
   const displaySizes = product.sizes?.length > 0 ? product.sizes : ["Standard"];
+  const productFacts = [
+    ["Brand", product.brand || DEFAULT_BRAND_NAME],
+    ["SKU", product.sku],
+    ["GTIN / Barcode", product.gtin],
+    ["MPN", product.mpn],
+    ["Google Product Category", product.googleProductCategory],
+    ["Country of Origin", product.countryOfOrigin],
+    ["Material", product.material],
+    ["Available Sizes", product.sizes?.join(", ")],
+    ["Shelf Life", product.shelfLife],
+  ].filter(([, value]) => String(value || "").trim());
+  const productContent = [
+    ["Benefits", product.benefits],
+    ["How to Use", product.usageInstructions],
+    ["Storage Instructions", product.storageInstructions],
+  ].filter(([, value]) => String(value || "").trim());
+  const labReportUrl = /^https?:\/\//i.test(String(product.labReportUrl || ""))
+    ? product.labReportUrl
+    : "";
 
   return (
     <>
@@ -484,9 +479,14 @@ const ProductDetailsPage = () => {
         </title>
         <meta name="description" content={seoDescription} />
         <link rel="canonical" href={canonicalUrl} />
-        {product.ogImage && (
-          <meta property="og:image" content={product.ogImage} />
+        <meta property="og:type" content="product" />
+        <meta property="og:title" content={product.metaTitle || product.name} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        {(product.ogImage || allImages[0]) && (
+          <meta property="og:image" content={product.ogImage || allImages[0]} />
         )}
+        <meta name="twitter:card" content="summary_large_image" />
         {structuredData && (
           <script type="application/ld+json">
             {JSON.stringify(structuredData)}
@@ -519,11 +519,12 @@ const ProductDetailsPage = () => {
                   </span>
                 )}
 
-                {/* PURITY BADGE */}
-                <span className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-medium tracking-wide text-gray-800 shadow-sm backdrop-blur-sm border border-gray-100">
-                  <Leaf size={13} className="text-[#315c3c]" />
-                  100% Himalayan Organic
-                </span>
+                {product.certifications?.length > 0 && (
+                  <span className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-medium tracking-wide text-gray-800 shadow-sm backdrop-blur-sm border border-gray-100">
+                    <Leaf size={13} className="text-[#315c3c]" />
+                    {product.certifications[0]}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -533,8 +534,9 @@ const ProductDetailsPage = () => {
                 {/* BRAND & CATEGORY */}
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#315c3c]">
-                    {product.brand || "GHAR KA ORGANIC"} •{" "}
-                    {product.category || "HIMALAYAN PANTRY"}
+                    {product.brand || DEFAULT_BRAND_NAME}
+                    {(product.category || product.googleProductCategory) &&
+                      ` • ${product.category || product.googleProductCategory}`}
                   </p>
 
                   <button
@@ -560,7 +562,7 @@ const ProductDetailsPage = () => {
                   />
 
                   <span className="text-[11px] font-medium text-emerald-800 bg-[#edf5ee] px-2.5 py-0.5 rounded-full border border-emerald-200/60 flex items-center gap-1">
-                    <CheckCircle2 size={12} /> Authentic
+                    <CheckCircle2 size={12} /> Sold by {DEFAULT_BRAND_NAME}
                   </span>
                 </div>
 
@@ -586,11 +588,15 @@ const ProductDetailsPage = () => {
 
                   <p className="mt-2 text-xs text-gray-500 font-normal flex flex-wrap items-center gap-1.5">
                     <Check size={14} className="text-[#315c3c]" />
-                    <span>Inclusive of all taxes</span>
-                    <span className="text-gray-300">•</span>
-                    <span className="font-normal text-[#315c3c]">
-                      Free shipping across India on orders above ₹499
+                    <span>
+                      Shipping charges and delivery availability are confirmed
+                      before your order is finalized.
                     </span>
+                    <Link
+                      to="/pages/shipping"
+                      className="font-medium text-[#315c3c] underline underline-offset-2">
+                      Shipping information
+                    </Link>
                   </p>
                 </div>
 
@@ -651,11 +657,16 @@ const ProductDetailsPage = () => {
                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-900">
                       Quantity
                     </p>
-                    <span className="text-xs font-normal text-emerald-800 flex items-center gap-1">
+                    <span
+                      className={`text-xs font-medium flex items-center gap-1 ${
+                        isOutOfStock ? "text-rose-700" : "text-emerald-800"
+                      }`}>
                       <Zap size={12} />
-                      {product.stock > 0 && product.stock <= 5
-                        ? `Only ${product.stock} units remaining!`
-                        : "In stock, ready to dispatch"}
+                      {isOutOfStock
+                        ? "Currently unavailable"
+                        : stockCount <= 5
+                          ? `${stockCount} available`
+                          : "In stock"}
                     </span>
                   </div>
 
@@ -679,10 +690,10 @@ const ProductDetailsPage = () => {
                         aria-label="Increase quantity"
                         onClick={() =>
                           setQuantity((q) =>
-                            Math.min(Number(product.stock || 20), q + 1),
+                            Math.min(stockCount, q + 1),
                           )
                         }
-                        disabled={quantity >= Number(product.stock || 20)}
+                        disabled={quantity >= stockCount || isOutOfStock}
                         className="flex h-full w-10 items-center justify-center text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 cursor-pointer">
                         <Plus size={14} />
                       </button>
@@ -694,12 +705,12 @@ const ProductDetailsPage = () => {
                         id="main-add-to-cart"
                         type="button"
                         onClick={handleAddToCart}
-                        disabled={isAdding || product.stock === 0}
+                        disabled={isAdding || isOutOfStock}
                         className="flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#315c3c] text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-[#25482f] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
                         <ShoppingBag size={17} />
                         {isAdding
                           ? "Adding..."
-                          : product.stock === 0
+                          : isOutOfStock
                             ? "Out Of Stock"
                             : "Add To Cart"}
                       </button>
@@ -710,7 +721,7 @@ const ProductDetailsPage = () => {
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    disabled={isBuyingNow || product.stock === 0}
+                    disabled={isBuyingNow || isOutOfStock}
                     className="mt-2.5 flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#7B4627] text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:bg-[#62371d] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
                     <Zap size={16} />
                     {isBuyingNow ? "Preparing Order..." : "Buy It Now"}
@@ -727,11 +738,17 @@ const ProductDetailsPage = () => {
                       />
                       <div>
                         <p className="text-xs sm:text-sm font-semibold text-gray-900">
-                          Free Shipping
+                          Shipping &amp; Delivery
                         </p>
                         <p className="mt-0.5 text-xs text-gray-500 font-normal">
-                          Across India in 4–7 days
+                          Usually 3–7 business days. Charges and serviceability
+                          are confirmed before order finalization.
                         </p>
+                        <Link
+                          to="/pages/shipping"
+                          className="mt-1 inline-block text-xs font-medium text-[#315c3c] underline underline-offset-2">
+                          Read shipping policy
+                        </Link>
                       </div>
                     </div>
 
@@ -742,35 +759,22 @@ const ProductDetailsPage = () => {
                       />
                       <div>
                         <p className="text-xs sm:text-sm font-semibold text-gray-900">
-                          7-Day Returns
+                          Returns &amp; Refunds
                         </p>
                         <p className="mt-0.5 text-xs text-gray-500 font-normal">
-                          Free mail-in return
+                          Food products are not generally returnable. Contact
+                          us within 48 hours about damaged, defective, incorrect,
+                          or quality-issue orders.
                         </p>
+                        <Link
+                          to="/contact"
+                          className="mt-1 inline-block text-xs font-medium text-[#315c3c] underline underline-offset-2">
+                          Return and refund support
+                        </Link>
                       </div>
                     </div>
                   </div>
 
-                  {/* QUICK PRODUCT HIGHLIGHTS */}
-                  <div className="mt-4 pt-4 border-t border-stone-200/80 grid grid-cols-2 gap-y-2 text-xs">
-                    <div>
-                      <span className="text-gray-500 font-normal">
-                        Origin:{" "}
-                      </span>
-                      <span className="font-medium text-gray-900">
-                        Nainital, Uttarakhand
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-gray-500 font-normal">
-                        Shelf Life:{" "}
-                      </span>
-                      <span className="font-medium text-gray-900">
-                        {product.shelfLife || "12 Months"}
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* TAGS (FROM ADMIN) */}
@@ -811,7 +815,11 @@ const ProductDetailsPage = () => {
           {/* =================================
               PRODUCT DESCRIPTION & INGREDIENTS
           ================================= */}
-          {(product.description || product.ingredients) && (
+          {(product.description ||
+            product.ingredients ||
+            productContent.length > 0 ||
+            productFacts.length > 1 ||
+            labReportUrl) && (
             <section className="mt-12 sm:mt-16 border-t border-gray-200/80 pt-10 sm:pt-12">
               <div className="grid gap-8 md:grid-cols-12 items-start">
                 {product.description && (
@@ -838,50 +846,60 @@ const ProductDetailsPage = () => {
                         PRODUCT INFORMATION
                       </p>
                       <h3 className="mt-1 text-lg sm:text-xl font-normal sm:font-medium text-gray-900 tracking-tight">
-                        Ingredients &amp; Origin
+                        Ingredients
                       </h3>
 
-                      <div className="mt-3.5 text-xs sm:text-sm leading-relaxed text-gray-600">
-                        <p className="font-medium text-gray-900 mb-1">
-                          Ingredients:
-                        </p>
-                        <p className="whitespace-pre-wrap">
-                          {product.ingredients}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 pt-4 border-t border-stone-200/90 space-y-2.5 text-xs sm:text-sm">
-                        <div className="flex justify-between gap-4">
-                          <span className="text-gray-500 font-normal">
-                            Origin:
-                          </span>
-                          <span className="font-medium text-gray-900 text-right">
-                            Mangoli, Nainital, Uttarakhand
-                          </span>
-                        </div>
-
-                        {product.shelfLife && (
-                          <div className="flex justify-between gap-4">
-                            <span className="text-gray-500 font-normal">
-                              Shelf Life:
-                            </span>
-                            <span className="font-medium text-gray-900 text-right">
-                              {product.shelfLife}
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="flex justify-between gap-4">
-                          <span className="text-gray-500 font-normal">
-                            Brand:
-                          </span>
-                          <span className="font-medium text-gray-900 text-right">
-                            {product.brand || "Ghar Ka Organic"}
-                          </span>
-                        </div>
-                      </div>
+                      <p className="mt-3.5 whitespace-pre-wrap text-xs sm:text-sm leading-relaxed text-gray-600">
+                        {product.ingredients}
+                      </p>
                     </div>
                   </div>
+                )}
+
+                {productContent.length > 0 && (
+                  <div className="space-y-5 md:col-span-7">
+                    {productContent.map(([title, value]) => (
+                      <div key={title}>
+                        <h3 className="mb-2 text-sm font-semibold text-gray-900">
+                          {title}
+                        </h3>
+                        <p className="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed text-gray-600">
+                          {value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {(productFacts.length > 1 || labReportUrl) && (
+                  <aside className="rounded-xl border border-stone-200 bg-[#faf9f5] p-5 sm:p-6 md:col-span-5">
+                    <h2 className="text-lg font-medium text-gray-900">
+                      Product Details
+                    </h2>
+                    {productFacts.length > 1 && (
+                      <dl className="mt-4 divide-y divide-stone-200">
+                        {productFacts.map(([label, value]) => (
+                          <div
+                            key={label}
+                            className="flex justify-between gap-4 py-2.5 text-xs sm:text-sm">
+                            <dt className="text-gray-500">{label}</dt>
+                            <dd className="max-w-[65%] text-right font-medium text-gray-900 break-words">
+                              {value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {labReportUrl && (
+                      <a
+                        href={labReportUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-flex text-sm font-medium text-[#315c3c] underline underline-offset-2">
+                        {product.labReportLabel || "View product lab report"}
+                      </a>
+                    )}
+                  </aside>
                 )}
               </div>
             </section>
@@ -896,50 +914,53 @@ const ProductDetailsPage = () => {
             <CustomerReviewsSectionNew
               productId={product?.id}
               product={product}
+              onReviewStatsChange={handleReviewStatsChange}
             />
           </section>
 
           {/* =================================
               FREQUENTLY ASKED QUESTIONS
           ================================= */}
-          <section className="mt-14 sm:mt-18 border-t border-gray-200/80 pt-10 sm:pt-12">
-            <div className="mb-8 text-center">
-              <p className="mb-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#315c3c]">
-                FREQUENTLY ASKED QUESTIONS
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-normal sm:font-medium text-gray-900 tracking-tight">
-                Frequently Asked Questions
-              </h2>
-              <div className="mx-auto mt-3 h-[2px] w-12 bg-[#315c3c]" />
-            </div>
+          {faqItems.length > 0 && (
+            <section className="mt-14 sm:mt-18 border-t border-gray-200/80 pt-10 sm:pt-12">
+              <div className="mb-8 text-center">
+                <p className="mb-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#315c3c]">
+                  FREQUENTLY ASKED QUESTIONS
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-normal sm:font-medium text-gray-900 tracking-tight">
+                  Frequently Asked Questions
+                </h2>
+                <div className="mx-auto mt-3 h-[2px] w-12 bg-[#315c3c]" />
+              </div>
 
-            <div className="max-w-3xl mx-auto divide-y divide-gray-200">
-              {faqItems.map((item, idx) => {
-                const isOpen = openFaqIndex === idx;
-                return (
-                  <div key={idx} className="py-4">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="flex w-full items-center justify-between text-left text-sm sm:text-[15px] font-medium text-gray-900 focus:outline-none cursor-pointer">
-                      <span>{item.question}</span>
-                      <ChevronDown
-                        size={17}
-                        className={`text-gray-500 transition-transform duration-200 shrink-0 ml-4 ${
-                          isOpen ? "rotate-180 text-[#315c3c]" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-gray-600 font-normal">
-                        {item.answer}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+              <div className="max-w-3xl mx-auto divide-y divide-gray-200">
+                {faqItems.map((item, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div key={idx} className="py-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between text-left text-sm sm:text-[15px] font-medium text-gray-900 focus:outline-none cursor-pointer">
+                        <span>{item.question}</span>
+                        <ChevronDown
+                          size={17}
+                          className={`text-gray-500 transition-transform duration-200 shrink-0 ml-4 ${
+                            isOpen ? "rotate-180 text-[#315c3c]" : ""
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-gray-600 font-normal">
+                          {item.answer}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* =================================
               RELATED PRODUCTS

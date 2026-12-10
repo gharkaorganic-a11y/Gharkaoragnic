@@ -26,5 +26,5 @@ We pack our glass jars with extreme care, but accidents happen in transit. If yo
 We are real people operating out of the Himalayas, and we are always here to help.
 
 - **Location:** Ward No. 2, Nalni, Nainital, Uttarakhand 263002, India
-- **Email:** care@gharkaorganic.com
+- **Email:** gharkaorganic@gmail.com
 - **Phone:** +91-9897447525

@@ -1,21 +1,10 @@
 import React, {
   useState,
   useEffect,
-  useRef,
-  useCallback,
   useMemo,
 } from "react";
 import { Helmet } from "react-helmet-async";
 import { useParams, useSearchParams, Link } from "react-router-dom";
-import {
-  collection,
-  query,
-  limit,
-  startAfter,
-  getDocs,
-  where,
-} from "firebase/firestore";
-import { db } from "../../../../config/firebaseDB";
 import {
   SlidersHorizontal,
   Grid2X2,
@@ -28,6 +17,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import ProductCard from "../../../components/cards/ProductCard";
+import { useProducts } from "../../product/context/useProductContext";
 
 /* ─────────────────────────────────────
    CONSTANTS
@@ -35,8 +25,6 @@ import ProductCard from "../../../components/cards/ProductCard";
 const SITE_URL = "https://gharkaorganic.com";
 const OG_IMAGE =
   "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790511602/gharka-organic/products/oqkqmdl1gul3fapq2vvc.jpg";
-const PAGE_SIZE = 20;
-const collectionRef = collection(db, "storeProducts");
 
 const SORT_OPTIONS = [
   { value: "createdAt_desc", label: "Newest First" },
@@ -53,43 +41,6 @@ const PRICE_RANGES = [
   { label: "₹300 – ₹499", min: 300, max: 499 },
   { label: "Above ₹499", min: 500, max: Infinity },
 ];
-
-const MERCHANT_RETURN_POLICY = {
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: "IN",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 7,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: "https://schema.org/FreeReturn",
-};
-
-const OFFER_SHIPPING_DETAILS = {
-  "@type": "OfferShippingDetails",
-  shippingRate: {
-    "@type": "MonetaryAmount",
-    value: "0.00",
-    currency: "INR",
-  },
-  shippingDestination: {
-    "@type": "DefinedRegion",
-    addressCountry: "IN",
-  },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: {
-      "@type": "QuantitativeValue",
-      minValue: 0,
-      maxValue: 1,
-      unitCode: "DAY",
-    },
-    transitTime: {
-      "@type": "QuantitativeValue",
-      minValue: 4,
-      maxValue: 7,
-      unitCode: "DAY",
-    },
-  },
-};
 
 /* ─────────────────────────────────────
    HELPERS
@@ -431,12 +382,14 @@ const ProductListPage = () => {
   const { categorySlug } = useParams();
   const [searchParams] = useSearchParams();
   const queryParam = searchParams.get("q") ?? "";
-
-  const [allFetched, setAllFetched] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [fetchError, setFetchError] = useState("");
-  const [hasMore, setHasMore] = useState(true);
+  const {
+    products: allFetched,
+    loading,
+    error: fetchError,
+    reload,
+  } = useProducts();
+  const loadingMore = false;
+  const hasMore = false;
   const [gridCols, setGridCols] = useState(4);
   const [sort, setSort] = useState("createdAt_desc");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -464,9 +417,6 @@ const ProductListPage = () => {
     }));
   }, [queryParam]);
 
-  const cursorRef = useRef(null);
-  const hasMoreRef = useRef(true);
-
   const allCategories = useMemo(() => {
     const cats = new Set(allFetched.map((p) => p.category).filter(Boolean));
     return [...cats].sort();
@@ -476,81 +426,6 @@ const ProductListPage = () => {
     const filtered = applyClientFilters(allFetched, filters);
     return sortProducts(filtered, sort);
   }, [allFetched, filters, sort]);
-
-  const fetchProducts = useCallback(
-    async (isFirstLoad = false) => {
-      if (isFirstLoad) {
-        setLoading(true);
-        setFetchError("");
-        cursorRef.current = null;
-        hasMoreRef.current = true;
-        setHasMore(true);
-      } else {
-        if (!hasMoreRef.current) return;
-        setLoadingMore(true);
-      }
-
-      try {
-        const constraints = [];
-        if (categorySlug) {
-          constraints.push(where("category", "==", categorySlug));
-        }
-
-        if (cursorRef.current) {
-          constraints.push(startAfter(cursorRef.current));
-        }
-        constraints.push(limit(PAGE_SIZE));
-
-        const snap = await getDocs(query(collectionRef, ...constraints));
-
-        const docs = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter(
-            (product) =>
-              product.isDeleted !== true && product.isActive !== false,
-          );
-
-        cursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
-        const moreAvailable = snap.docs.length === PAGE_SIZE;
-        hasMoreRef.current = moreAvailable;
-        setHasMore(moreAvailable);
-
-        setAllFetched((prev) => (isFirstLoad ? docs : [...prev, ...docs]));
-      } catch (err) {
-        console.error("[ProductListPage] fetch error:", err);
-        setFetchError("We couldn't load products. Please try again.");
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    },
-    [categorySlug],
-  );
-
-  useEffect(() => {
-    fetchProducts(true);
-  }, [fetchProducts]);
-
-  const sentinelRef = useRef(null);
-  useEffect(() => {
-    if (!sentinelRef.current) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (
-          entry.isIntersecting &&
-          hasMore &&
-          !loadingMore &&
-          !loading &&
-          !fetchError
-        ) {
-          fetchProducts(false);
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    obs.observe(sentinelRef.current);
-    return () => obs.disconnect();
-  }, [hasMore, loadingMore, loading, fetchError, fetchProducts]);
 
   useEffect(() => {
     if (!showSortMenu) return;
@@ -577,7 +452,7 @@ const ProductListPage = () => {
           "@id": `${canonicalUrl}#webpage`,
           name: `${pageTitle} | Ghar Ka Organic`,
           description:
-            "Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt with free shipping across India.",
+            "Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Delivery options and applicable charges are confirmed before dispatch.",
           url: canonicalUrl,
           isPartOf: { "@id": `${SITE_URL}/#website` },
           about: { "@id": `${SITE_URL}/#organization` },
@@ -604,36 +479,16 @@ const ProductListPage = () => {
           "@type": "ItemList",
           "@id": `${canonicalUrl}#itemlist`,
           name: pageTitle,
-          itemListElement: displayProducts.slice(0, 12).map((p, idx) => {
-            const pUrl = `${SITE_URL}/product/${p.slug || p.id}`;
-            const itemNode = {
-              "@type": "Product",
-              name: p.name,
-              url: pUrl,
-              image: p.banner || p.images?.[0] || OG_IMAGE,
-              brand: { "@type": "Brand", name: "Ghar Ka Organic" },
-            };
-            if (Number(p.price) > 0) {
-              itemNode.offers = {
-                "@type": "Offer",
-                url: pUrl,
-                priceCurrency: "INR",
-                price: Number(p.price).toFixed(2),
-                availability:
-                  Number(p.stock ?? 1) > 0
-                    ? "https://schema.org/InStock"
-                    : "https://schema.org/OutOfStock",
-                itemCondition: "https://schema.org/NewCondition",
-                hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
-                shippingDetails: OFFER_SHIPPING_DETAILS,
-              };
-            }
+          itemListElement: displayProducts.slice(0, 12).map((product, index) => {
+            const productUrl = `${SITE_URL}/product/${product.slug || product.id}`;
             return {
               "@type": "ListItem",
-              position: idx + 1,
-              url: pUrl,
-              name: p.name,
-              item: itemNode,
+              position: index + 1,
+              url: productUrl,
+              name: product.name,
+              ...(product.banner || product.images?.[0]
+                ? { image: product.banner || product.images[0] }
+                : {}),
             };
           }),
         },
@@ -654,7 +509,7 @@ const ProductListPage = () => {
         <title>{`${pageTitle} | Ghar Ka Organic`}</title>
         <meta
           name="description"
-          content="Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Free shipping on orders above ₹499."
+          content="Shop Ghar Ka Organic products from Uttarakhand, including Mirch Ka Achar, natural raw honey, and Pahadi Salt."
         />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:type" content="website" />
@@ -662,7 +517,7 @@ const ProductListPage = () => {
         <meta property="og:title" content={`${pageTitle} | Ghar Ka Organic`} />
         <meta
           property="og:description"
-          content="Authentic Himalayan organic food products from Uttarakhand with free shipping across India."
+          content="Authentic Himalayan food products from Uttarakhand. Delivery options and applicable shipping charges are confirmed before dispatch."
         />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:image" content={OG_IMAGE} />
@@ -864,7 +719,7 @@ const ProductListPage = () => {
               <p className="text-[13px] text-gray-500 mb-5">{fetchError}</p>
               <button
                 type="button"
-                onClick={() => fetchProducts(true)}
+                onClick={() => reload()}
                 className="rounded-lg bg-[#315c3c] px-6 py-3 text-[12px] font-bold uppercase tracking-widest text-white cursor-pointer">
                 Try again
               </button>
@@ -911,8 +766,6 @@ const ProductListPage = () => {
                   ))}
                 </div>
               )}
-
-              <div ref={sentinelRef} className="h-1" />
 
               {!hasMore && displayProducts.length > 0 && (
                 <div className="text-center py-12">

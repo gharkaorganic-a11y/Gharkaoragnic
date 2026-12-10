@@ -16,7 +16,7 @@ export const CONFIG = {
     phoneDisplay: "+91 98974 47525",
     phoneLink: "https://wa.me/919897447525",
     phoneNote: "(Order on WhatsApp)",
-    email: "care@gharkaorganic.com",
+    email: "gharkaorganic@gmail.com",
   },
 
   // 🛍️ Customer Navigation
@@ -32,8 +32,8 @@ export const CONFIG = {
   policies: [
     { label: "Privacy Policy", path: "/privacy-policy" },
     { label: "Terms of Service", path: "/terms-of-service" },
-    { label: "Shipping Policy", path: "/shipping-policy" },
-    { label: "Return & Refund Policy", path: "/exchange-return-policy" },
+    { label: "Shipping Policy", path: "/pages/shipping" },
+    { label: "Return & Refund Policy", path: "/pages/return-policy" },
     { label: "Order Tracking", path: "/track-order" },
     { label: "Sitemap", path: "/sitemap" },
   ],

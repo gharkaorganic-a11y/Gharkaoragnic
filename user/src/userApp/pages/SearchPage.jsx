@@ -10,7 +10,7 @@ import {
   DocumentTextIcon,
 } from "@heroicons/react/24/solid";
 import ProductCard from "../components/cards/ProductCard";
-import { getLatestProductsCached } from "../features/product/services/productCacheService";
+import { useProducts } from "../features/product/context/useProductContext";
 import {
   STATIC_PAGES,
   SEO_COLLECTIONS,
@@ -50,32 +50,11 @@ const SearchPage = () => {
   // Dropdown menus visibility
   const [openFilterMenu, setOpenFilterMenu] = useState(null);
 
-  // All products loaded (from cache / Firestore once)
-  const [allProducts, setAllProducts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // All products loaded through the top-level ProductContext
+  const { products: allProducts, loading: isLoading } = useProducts();
 
   const searchBoxRef = useRef(null);
   const filterRowRef = useRef(null);
-
-  // Load products ONCE via zero-waste cache (prevents duplicate Firestore billing)
-  useEffect(() => {
-    let isMounted = true;
-    (async () => {
-      try {
-        const prods = await getLatestProductsCached();
-        if (isMounted && Array.isArray(prods)) {
-          setAllProducts(prods);
-        }
-      } catch (err) {
-        console.warn("Could not load products:", err);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    })();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   // Sync input when URL param changes
   useEffect(() => {
@@ -161,7 +140,7 @@ const SearchPage = () => {
       const name = p.name || "";
       const lowerName = name.toLowerCase();
       if (lowerName.includes(q)) {
-        const words = lowerName.split(/[,–\-\(\)\/\+]+/)[0].trim();
+        const words = lowerName.split(/[,–\-()\x2f+]+/)[0].trim();
         if (words.length <= 35) {
           rawSuggestions.add(words);
         }
@@ -333,7 +312,7 @@ const SearchPage = () => {
     return {
       title: "Ghar Ka Organic Products",
       subtitle:
-        "Browse authentic Himalayan organic food products from Uttarakhand with free shipping across India.",
+        "Browse Himalayan food products from Uttarakhand. Delivery availability and charges are confirmed before dispatch.",
     };
   }, [queryParam, filterProduct, filteredProducts.length]);
 
@@ -394,6 +373,7 @@ const SearchPage = () => {
           name="description"
           content="Search Ghar Ka Mirch Ka Achar (Green Chilly Pickle), Ghar Ka Honey, and Pahadi Salt with Dhaniya, Garlic and Green Chillies from Uttarakhand."
         />
+        <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href="https://gharkaorganic.com/search" />
       </Helmet>
 

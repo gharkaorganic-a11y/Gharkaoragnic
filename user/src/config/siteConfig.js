@@ -24,7 +24,7 @@ const SITE_CONFIG = {
 
   whatsapp: "+91 9897447525",
 
-  email: "care@gharkaorganic.com",
+  email: "gharkaorganic@gmail.com",
 
   instagram: "https://www.instagram.com/gharkaorganic/",
 

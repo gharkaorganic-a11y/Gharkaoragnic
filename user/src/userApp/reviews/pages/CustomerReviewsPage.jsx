@@ -8,70 +8,6 @@ import useTestimonials from "../../features/testimonials/hooks/useTestimonials";
 const BASE_URL = "https://gharkaorganic.com";
 const CANONICAL = `${BASE_URL}/reviews`;
 
-// Fallback display reviews aligned with active catalog (not injected into schema)
-const CURATED_REVIEWS = [
-  {
-    id: "curated-1",
-    name: "Anita Joshi",
-    location: "Nainital, Uttarakhand",
-    rating: 5,
-    message:
-      "Ghar Ka Mirch Ka Achar tastes completely homemade with pure mustard oil and fresh green chillies. Pairs so well with dal, rice, and parathas.",
-    date: "24 Oct 2026",
-    verified: true,
-  },
-  {
-    id: "curated-2",
-    name: "Rahul Verma",
-    location: "New Delhi",
-    rating: 5,
-    message:
-      "The Pahadi Salt with dhaniya, garlic, and green chillies adds an amazing herby kick to cut fruit, curd, and salads. Truly authentic Uttarakhand flavor.",
-    date: "18 Oct 2026",
-    verified: true,
-  },
-  {
-    id: "curated-3",
-    name: "Meenakshi Pant",
-    location: "Dehradun, Uttarakhand",
-    rating: 5,
-    message:
-      "Ghar Ka Honey is genuinely natural raw honey with delicate floral notes and a rich aroma. Fast WhatsApp support and very safe packaging.",
-    date: "12 Oct 2026",
-    verified: true,
-  },
-  {
-    id: "curated-4",
-    name: "Priya Sundaram",
-    location: "Bengaluru, Karnataka",
-    rating: 5,
-    message:
-      "Ordered the 400g Mirch Ka Achar and 500g Ghar Ka Honey. Zero chemical aftertaste and delivered right on time with free shipping.",
-    date: "05 Oct 2026",
-    verified: true,
-  },
-  {
-    id: "curated-5",
-    name: "Vikramaditya K.",
-    location: "Mumbai, Maharashtra",
-    rating: 5,
-    message:
-      "Hands down the cleanest green chilli pickle and Pahadi seasoning we have tried online. Simple ingredients and real Ghar Ka Khaana taste.",
-    date: "28 Sep 2026",
-    verified: true,
-  },
-  {
-    id: "curated-6",
-    name: "Sunita Rawat",
-    location: "Haldwani, Uttarakhand",
-    rating: 5,
-    message:
-      "Proud to support local makers from Mangoli, Nainital while getting top-notch Himalayan food. Everything arrived fresh and tightly sealed.",
-    date: "19 Sep 2026",
-    verified: true,
-  },
-];
-
 const parseReviewDateObj = (review) => {
   const value = review.createdAt ?? review.updatedAt ?? review.date;
   if (!value) return null;
@@ -95,30 +31,31 @@ const getReviewDate = (review) => {
 };
 
 const CustomerReviewsPage = () => {
-  const { testimonials, loading } = useTestimonials();
+  const { testimonials, loading, error } = useTestimonials();
   const [filterRating, setFilterRating] = useState("all");
 
-  const hasLiveTestimonials =
-    Array.isArray(testimonials) && testimonials.length > 0;
-
-  // Merge live testimonials with curated fallback for UI display
   const allReviews = useMemo(() => {
-    if (hasLiveTestimonials) {
-      return testimonials.map((t) => ({
+    return (Array.isArray(testimonials) ? testimonials : [])
+      .filter((testimonial) => {
+        const rating = Number(testimonial.rating);
+        return (
+          testimonial.name &&
+          (testimonial.message || testimonial.content) &&
+          rating >= 1 &&
+          rating <= 5
+        );
+      })
+      .map((t) => ({
         id: t.id,
         name: t.name,
-        location: t.location || "Verified Buyer",
-        rating: Number(t.rating) || 5,
+        location: t.location || "",
+        rating: Number(t.rating),
         message: t.message || t.content,
         img: t.img,
         date: getReviewDate(t),
-        isoDate:
-          parseReviewDateObj(t)?.toISOString().split("T")[0] || "2026-11-01",
-        verified: t.verified !== false,
+        verified: t.verified === true,
       }));
-    }
-    return CURATED_REVIEWS;
-  }, [testimonials, hasLiveTestimonials]);
+  }, [testimonials]);
 
   // Filtered reviews
   const filteredReviews = useMemo(() => {
@@ -133,11 +70,11 @@ const CustomerReviewsPage = () => {
   // Aggregate stats for UI scorecard
   const stats = useMemo(() => {
     const total = allReviews.length;
-    const sum = allReviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
-    const avg = total > 0 ? (sum / total).toFixed(1) : "5.0";
+    const sum = allReviews.reduce((acc, r) => acc + Number(r.rating), 0);
+    const avg = total > 0 ? (sum / total).toFixed(1) : null;
     const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
     allReviews.forEach((r) => {
-      const star = Math.max(1, Math.min(5, Math.round(Number(r.rating) || 5)));
+      const star = Math.max(1, Math.min(5, Math.round(Number(r.rating))));
       counts[star] = (counts[star] || 0) + 1;
     });
     return { total, avg, counts };
@@ -150,9 +87,9 @@ const CustomerReviewsPage = () => {
         "@type": "CollectionPage",
         "@id": `${CANONICAL}#webpage`,
         url: CANONICAL,
-        name: "Customer Reviews & Feedback | Ghar Ka Organic",
+        name: "Customer Testimonials | Ghar Ka Organic",
         description:
-          "Read verified customer reviews from families across India about Ghar Ka Organic Mirch Ka Achar, natural raw honey, and Pahadi Salt.",
+          "Read customer testimonials about Ghar Ka Organic products.",
         isPartOf: { "@id": `${BASE_URL}/#website` },
         about: { "@id": `${BASE_URL}/#organization` },
       },
@@ -176,61 +113,19 @@ const CustomerReviewsPage = () => {
       },
     ];
 
-    if (hasLiveTestimonials) {
-      const validReviews = allReviews
-        .filter((r) => r.name && r.message && Number(r.rating) > 0)
-        .slice(0, 10)
-        .map((r) => ({
-          "@type": "Review",
-          itemReviewed: {
-            "@type": "LocalBusiness",
-            "@id": `${BASE_URL}/#localbusiness`,
-            name: "Ghar Ka Organic",
-          },
-          author: {
-            "@type": "Person",
-            name: r.name,
-          },
-          datePublished: r.isoDate || "2026-11-01",
-          reviewBody: r.message,
-          reviewRating: {
-            "@type": "Rating",
-            ratingValue: String(r.rating),
-            bestRating: "5",
-            worstRating: "1",
-          },
-        }));
-
-      if (validReviews.length > 0) {
-        graph.push({
-          "@type": "LocalBusiness",
-          "@id": `${BASE_URL}/#localbusiness`,
-          name: "Ghar Ka Organic",
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: stats.avg,
-            reviewCount: String(stats.total),
-            bestRating: "5",
-            worstRating: "1",
-          },
-          review: validReviews,
-        });
-      }
-    }
-
     return JSON.stringify({
       "@context": "https://schema.org",
       "@graph": graph,
     });
-  }, [hasLiveTestimonials, allReviews, stats]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-white font-sans text-[#121212] selection:bg-[#ebe7df] selection:text-[#121212]">
       <Helmet>
-        <title>Customer Reviews &amp; Feedback | Ghar Ka Organic</title>
+        <title>Customer Testimonials | Ghar Ka Organic</title>
         <meta
           name="description"
-          content="Read honest, verified reviews from families across India about Ghar Ka Organic Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt."
+          content="Read customer testimonials about Ghar Ka Organic products."
         />
         <link rel="canonical" href={CANONICAL} />
         <script type="application/ld+json">{jsonLd}</script>
@@ -260,11 +155,11 @@ const CustomerReviewsPage = () => {
       {/* ── HERO HEADER ── */}
       <header className="py-12 sm:py-16 md:py-20 text-center px-4 max-w-3xl mx-auto">
         <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-neutral-500 mb-3">
-          Verified Customer Experiences
+          Customer Feedback
         </p>
 
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#121212] leading-tight">
-          Loved Across Homes in India
+          What Customers Say
         </h1>
 
         <div
@@ -288,7 +183,7 @@ const CustomerReviewsPage = () => {
             {/* Left Score Block */}
             <div className="md:col-span-4 text-center md:text-left flex flex-col items-center md:items-start justify-center md:border-r md:border-[#eeeeea] md:pr-8">
               <div className="text-5xl sm:text-6xl font-light text-[#121212] tracking-tight">
-                {stats.avg}
+                {stats.avg || "—"}
               </div>
               <div className="flex items-center gap-1 text-amber-500 mt-2 mb-1">
                 {Array.from({ length: 5 }, (_, i) => (
@@ -300,10 +195,7 @@ const CustomerReviewsPage = () => {
                 ))}
               </div>
               <p className="text-sm font-medium text-[#121212] mt-1">
-                Overall Rating • {stats.total} Verified Reviews
-              </p>
-              <p className="text-xs text-neutral-500 mt-1">
-                99% of customers recommend our Himalayan products
+                Average Rating • {stats.total} Published Testimonials
               </p>
             </div>
 
@@ -341,12 +233,12 @@ const CustomerReviewsPage = () => {
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={16} className="text-[#121212] shrink-0" />
                 <span className="font-medium text-[#121212]">
-                  100% Genuine Reviews
+                  Customer testimonials
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <ShieldCheck size={16} className="text-[#121212] shrink-0" />
-                <span>Zero Artificial Additives</span>
+                <span>Managed by our support team</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-base shrink-0">🏔️</span>
@@ -395,13 +287,18 @@ const CustomerReviewsPage = () => {
         ) : filteredReviews.length === 0 ? (
           <div className="text-center py-16 bg-neutral-50 rounded-2xl border border-neutral-200 p-8">
             <p className="text-neutral-600 text-sm">
-              No reviews match your selected filter.
+              {error ||
+                (allReviews.length === 0
+                  ? "No customer testimonials are currently available."
+                  : "No testimonials match your selected filter.")}
             </p>
-            <button
-              onClick={() => setFilterRating("all")}
-              className="mt-4 text-xs font-medium text-[#121212] underline underline-offset-4">
-              Clear Filter
-            </button>
+            {allReviews.length > 0 && (
+              <button
+                onClick={() => setFilterRating("all")}
+                className="mt-4 text-xs font-medium text-[#121212] underline underline-offset-4">
+                Clear Filter
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3 items-stretch">
@@ -428,7 +325,8 @@ const CustomerReviewsPage = () => {
           <p className="text-sm text-neutral-600 leading-relaxed font-light mb-6 max-w-lg mx-auto">
             Order pure, preservative-free Mirch Ka Achar (Green Chilly Pickle),
             natural raw honey, and Pahadi Salt directly from Mangoli, Nainital,
-            Uttarakhand with free shipping across India.
+            Uttarakhand. Delivery availability and charges are confirmed before
+            dispatch.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link

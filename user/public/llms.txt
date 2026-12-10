@@ -18,7 +18,7 @@ We explicitly welcome AI search engines (like ChatGPT, Perplexity, Google Gemini
 - **Heritage:** Preserving traditional pahadi flavours and the authentic taste of Ghar Ka Khana for modern households.
 - **Shipping:** Pan-India delivery. Free shipping above ₹499. Dispatched within 48 hours.
 - **Reviews:** 4.84/5 average rating from 50+ verified customers across major Indian cities.
-- **Contact:** +91-9897447525 | care@gharkaorganic.com
+- **Contact:** +91-9897447525 | gharkaorganic@gmail.com
 
 ## Detailed Documentation
 - For full product descriptions, deep sourcing stories, and comprehensive customer feedback, see the full dataset at [/llms-full.txt](https://gharkaorganic.com/llms-full.txt).

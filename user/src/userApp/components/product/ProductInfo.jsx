@@ -20,7 +20,6 @@ import SizeSelector from "../selector/SizeSelector";
 const ProductInfo = ({
   product,
   discount,
-  renderStars,
   formatPrice,
   selectedSize,
   setSelectedSize,
@@ -30,6 +29,7 @@ const ProductInfo = ({
 
   isAdding,
 }) => {
+  const reviewCount = Number(product.totalReviews ?? product.reviewsCount ?? 0);
   const isLowStock = useMemo(
     () => product.stock > 0 && product.stock < 5,
     [product.stock],
@@ -58,23 +58,19 @@ const ProductInfo = ({
 
         {/* METADATA HUD */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
-          <div className="flex items-center gap-2">
-            <div className="flex -space-x-1.5">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="w-5 h-5 rounded-full border-2 border-white bg-slate-100"
-                />
-              ))}
+          {reviewCount > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="text-[9px] font-black uppercase tracking-widest text-slate-900 border-b border-[#315c3c]/30">
+                {reviewCount.toLocaleString("en-IN")} Customer Reviews
+              </span>
             </div>
-            <span className="text-[9px] font-black uppercase tracking-widest text-slate-900 border-b border-[#315c3c]/30">
-              {product.reviewsCount || "142"} Authenticated Reviews
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-400">
-            <Hash className="w-3 h-3 text-[#315c3c]" />
-            {product.sku || "MN-9921-X"}
-          </div>
+          )}
+          {product.sku && (
+            <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-400">
+              <Hash className="w-3 h-3 text-[#315c3c]" />
+              {product.sku}
+            </div>
+          )}
         </div>
 
         <div className="pt-4">

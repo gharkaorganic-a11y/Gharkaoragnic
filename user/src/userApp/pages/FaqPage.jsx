@@ -58,7 +58,7 @@ const faqs = [
   {
     question: "What is your return and refund policy?",
     answer:
-      "We offer a 7-day return policy on all products. If you're unsatisfied with your purchase, you can return it within 7 days for a full refund. No restocking fees apply. Contact our customer support team to initiate a return.",
+      "We do not accept general returns for food products. If an order arrives damaged, defective, or incorrect, contact us with photos or videos within 48 hours of delivery. Eligible refunds or replacements are handled according to our return and refund policy.",
     category: "Shipping",
   },
 ];

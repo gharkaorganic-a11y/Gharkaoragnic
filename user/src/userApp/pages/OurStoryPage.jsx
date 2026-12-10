@@ -190,7 +190,7 @@ const OurStoryPage = () => {
                   src={heroImage}
                   alt="Traditional Himalayan homemade food preparation in Mangoli, Nainital, Uttarakhand by local women for Ghar Ka Organic"
                   loading="eager"
-                  fetchPriority="high"
+                  fetchpriority="high"
                   width="800"
                   height="1000"
                   decoding="async"

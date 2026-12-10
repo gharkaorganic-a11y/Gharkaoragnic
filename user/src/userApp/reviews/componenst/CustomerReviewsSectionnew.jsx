@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback, useEffect } from "react";
 import { XMarkIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import { productService } from "../../features/product/services/ProductService";
 import { useProductReviews } from "../../features/product/hook/useProducts";
@@ -204,7 +204,11 @@ const WriteReviewModal = ({ isOpen, onClose, productId, onReviewAdded }) => {
 };
 
 /* ─── Main Customer Reviews Section (Matching Reference Design) ─── */
-export default function CustomerReviewsSectionNew({ productId, product }) {
+export default function CustomerReviewsSectionNew({
+  productId,
+  product,
+  onReviewStatsChange,
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [localReviews, setLocalReviews] = useState([]);
   const [sortBy, setSortBy] = useState("recent");
@@ -231,42 +235,59 @@ export default function CustomerReviewsSectionNew({ productId, product }) {
   // Compute breakdown and average rating
   const { avgRating, totalCount, counts } = useMemo(() => {
     const fallbackCount = Number(product?.totalReviews || 0);
-    const fallbackRating = Number(product?.rating || 5);
+    const fallbackRating = Number(product?.rating || 0);
 
     if (allReviews.length === 0) {
-      const effectiveCount = fallbackCount > 0 ? fallbackCount : 10;
-      const effectiveAvg = fallbackCount > 0 ? fallbackRating : 5.0;
       return {
-        avgRating: effectiveAvg.toFixed(2),
-        totalCount: effectiveCount,
-        counts: {
-          5: effectiveCount,
-          4: 0,
-          3: 0,
-          2: 0,
-          1: 0,
-        },
+        avgRating:
+          fallbackCount > 0 && fallbackRating > 0
+            ? fallbackRating.toFixed(2)
+            : "0.00",
+        totalCount: fallbackCount,
+        counts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
       };
     }
 
     const starCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
     let sum = 0;
+    let total = 0;
 
     allReviews.forEach((r) => {
-      const star = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+      const rating = Number(r.rating);
+      if (!Number.isFinite(rating) || rating < 1 || rating > 5) return;
+
+      const star = Math.round(rating);
       starCounts[star] = (starCounts[star] || 0) + 1;
-      sum += Number(r.rating) || 5;
+      sum += rating;
+      total += 1;
     });
 
-    const total = allReviews.length;
-    const avg = total > 0 ? (sum / total).toFixed(2) : "5.00";
+    if (total === 0) {
+      return {
+        avgRating:
+          fallbackCount > 0 && fallbackRating > 0
+            ? fallbackRating.toFixed(2)
+            : "0.00",
+        totalCount: fallbackCount,
+        counts: starCounts,
+      };
+    }
 
     return {
-      avgRating: avg,
+      avgRating: (sum / total).toFixed(2),
       totalCount: total,
       counts: starCounts,
     };
   }, [allReviews, product?.totalReviews, product?.rating]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      onReviewStatsChange?.({
+        average: Number(avgRating),
+        total: totalCount,
+      });
+    }
+  }, [avgRating, isLoading, onReviewStatsChange, totalCount]);
 
   // Handle new review added locally
   const handleReviewAdded = useCallback((newRev) => {
@@ -277,7 +298,10 @@ export default function CustomerReviewsSectionNew({ productId, product }) {
 
   // Sorted reviews
   const sortedReviews = useMemo(() => {
-    const list = [...allReviews];
+    const list = allReviews.filter((review) => {
+      const rating = Number(review.rating);
+      return Number.isFinite(rating) && rating >= 1 && rating <= 5;
+    });
     if (sortBy === "highest") {
       list.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
     } else if (sortBy === "lowest") {
@@ -317,29 +341,12 @@ export default function CustomerReviewsSectionNew({ productId, product }) {
                   ))}
                 </div>
                 <span className="text-sm sm:text-base font-normal text-gray-800">
-                  {avgRating} out of 5
+                  {totalCount > 0 ? `${avgRating} out of 5` : "No reviews yet"}
                 </span>
               </div>
 
               <div className="inline-flex items-center gap-1.5 text-xs text-gray-600 mt-2">
                 <span>Based on {totalCount} reviews</span>
-                {/* Verified teal checkmark square icon */}
-                <span
-                  title="Verified Reviews"
-                  className="inline-flex items-center justify-center w-4 h-4 rounded-xs bg-[#008060] text-white">
-                  <svg
-                    className="w-2.5 h-2.5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="3">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </span>
               </div>
             </div>
 
@@ -449,7 +456,7 @@ export default function CustomerReviewsSectionNew({ productId, product }) {
                       {[1, 2, 3, 4, 5].map((s) => (
                         <StarIcon
                           key={s}
-                          filled={s <= (Number(rev.rating) || 5)}
+                          filled={s <= Number(rev.rating)}
                           className="w-3.5 h-3.5"
                         />
                       ))}

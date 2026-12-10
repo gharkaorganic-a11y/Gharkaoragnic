@@ -89,9 +89,48 @@ const ProductInfoCard = ({ product, handleChange }) => {
         />
       </div>
 
+      <div>
+        <FieldLabel subtitle="Enter only product benefits approved for this listing.">
+          Benefits
+        </FieldLabel>
+        <Textarea
+          name="benefits"
+          rows={3}
+          value={product.benefits || ""}
+          onChange={handleChange}
+          placeholder="Describe the product's benefits..."
+        />
+      </div>
+
+      <div>
+        <FieldLabel subtitle="Explain how customers should use the product.">
+          Usage Instructions
+        </FieldLabel>
+        <Textarea
+          name="usageInstructions"
+          rows={3}
+          value={product.usageInstructions || ""}
+          onChange={handleChange}
+          placeholder="Add product-specific usage instructions..."
+        />
+      </div>
+
+      <div>
+        <FieldLabel subtitle="Add storage instructions provided for this product.">
+          Storage Instructions
+        </FieldLabel>
+        <Textarea
+          name="storageInstructions"
+          rows={3}
+          value={product.storageInstructions || ""}
+          onChange={handleChange}
+          placeholder="Add product-specific storage instructions..."
+        />
+      </div>
+
       {/* Certifications */}
       <div>
-        <FieldLabel subtitle="Comma-separated badges (e.g. 100% Himalayan Organic, Chemical-Free, Lab Tested).">
+        <FieldLabel subtitle="Enter only certifications or claims supported by current documents or packaging.">
           Organic Certifications &amp; Badges
         </FieldLabel>
         <Input
@@ -110,7 +149,7 @@ const ProductInfoCard = ({ product, handleChange }) => {
               },
             });
           }}
-          placeholder="e.g. 100% Himalayan Organic, Chemical-Free, Lab Tested"
+          placeholder="Enter verified certification names"
         />
       </div>
 

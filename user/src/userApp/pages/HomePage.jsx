@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, MapPin } from "lucide-react";
 
 import { useHomepageProducts } from "../../userApp/features/homepage/hooks/useHomepageProducts";
 import { productSections } from "../../userApp/features/homepage/config/productCollection";
@@ -35,6 +36,8 @@ const LatestBlogSection = React.lazy(
 
 const SITE_URL = "https://gharkaorganic.com";
 const SITE_NAME = "Ghar Ka Organic";
+const GOOGLE_REVIEWS_URL =
+  "https://www.google.com/maps/place/GHAR+KA+Organic/@29.3512459,79.3938491,17z/data=!4m8!3m7!1s0x39a09fb9cddf23f5:0xa334408b347e159b!8m2!3d29.3512459!4d79.3938491!9m1!1b1!16s%2Fg%2F11n4nb11fl?entry=ttu&g_ep=EgoyMDI2MTIwNy4wIKXMDSoASAFQAw%3D%3D";
 const OG_COVER =
   "https://res.cloudinary.com/dwgro3zo7/image/upload/v1776691741/og-cover-gko.webp";
 
@@ -52,267 +55,6 @@ const HOMEPAGE_KEYS = [
 const homepageSections = productSections
   .filter((s) => HOMEPAGE_KEYS.includes(s.key))
   .sort((a, b) => HOMEPAGE_KEYS.indexOf(a.key) - HOMEPAGE_KEYS.indexOf(b.key));
-
-const PRODUCT_IMAGES = {
-  MIRCH_ACHAR: [
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790511602/gharka-organic/products/oqkqmdl1gul3fapq2vvc.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790511797/gharka-organic/products/avxfuurudyzfkfxr5tuk.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790511855/gharka-organic/products/gdem6cwiwmqstxfmcevg.jpg",
-  ],
-  HONEY: [
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790510595/gharka-organic/products/e6qmitnpen0qsgfimte0.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790510847/gharka-organic/products/kuphlur3ibfrxvvtedyn.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790510937/gharka-organic/products/ytvgvtbryywgo8lping9.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790510934/gharka-organic/products/mreipmyktszouigab3ym.jpg",
-  ],
-  PAHADI_SALT: [
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790512823/gharka-organic/products/fttrz26ukuxngr2knc7f.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1783342423/gharka-organic/products/ub37cgkucwvi3soe6eay.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790512828/gharka-organic/products/n3afebifisjqjmavitwi.jpg",
-    "https://res.cloudinary.com/dwgro3zo7/image/upload/v1790512877/gharka-organic/products/pil8isw0yt2souupx8bj.jpg",
-  ],
-};
-
-// ────────────────────────────────────────────────────────────────────────────
-// VALID MERCHANT LISTING POLICY & SHIPPING (ZERO GSC WARNINGS)
-// ────────────────────────────────────────────────────────────────────────────
-
-const MERCHANT_RETURN_POLICY = {
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: "IN",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 7,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: "https://schema.org/FreeReturn",
-};
-
-const OFFER_SHIPPING_DETAILS = {
-  "@type": "OfferShippingDetails",
-  shippingRate: {
-    "@type": "MonetaryAmount",
-    value: "0.00",
-    currency: "INR",
-  },
-  shippingDestination: {
-    "@type": "DefinedRegion",
-    addressCountry: "IN",
-  },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: {
-      "@type": "QuantitativeValue",
-      minValue: 0,
-      maxValue: 1,
-      unitCode: "DAY",
-    },
-    transitTime: {
-      "@type": "QuantitativeValue",
-      minValue: 4,
-      maxValue: 7,
-      unitCode: "DAY",
-    },
-  },
-};
-
-const buildOffer = (url, price) => ({
-  "@type": "Offer",
-  url,
-  priceCurrency: "INR",
-  price,
-  availability: "https://schema.org/InStock",
-  itemCondition: "https://schema.org/NewCondition",
-  seller: { "@id": `${SITE_URL}/#organization` },
-  hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
-  shippingDetails: OFFER_SHIPPING_DETAILS,
-});
-
-// ────────────────────────────────────────────────────────────────────────────
-// PRODUCT & PRODUCTGROUP SCHEMAS (1:1 PARITY WITH products.xml)
-// ────────────────────────────────────────────────────────────────────────────
-
-const BASE_CATALOG_SCHEMAS = [
-  // 1. MIRCH KA ACHAR (ProductGroup with 400g & 200g variants)
-  {
-    "@type": "ProductGroup",
-    "@id": `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle#productgroup`,
-    name: "GHAR KA Mirch Ka Achar (Green Chilly Pickle)",
-    description:
-      "Add a bold, chilli-forward accompaniment to everyday meals with Ghar Ka Mirch Ka Achar. Serve alongside dal, rice, roti, or paratha. Made with green chillies, mustard oil, salt and spices.",
-    url: `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle`,
-    image: PRODUCT_IMAGES.MIRCH_ACHAR,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    productGroupID: "ZWofOslgko0mL5rSPn70",
-    variesBy: ["https://schema.org/size"],
-    hasVariant: [
-      {
-        "@type": "Product",
-        "@id": `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle#400g`,
-        sku: "ZWofOslgko0mL5rSPn70",
-        mpn: "GKO-MKA-400",
-        name: "GHAR KA Mirch Ka Achar (Green Chilly Pickle) - 400g",
-        description:
-          "Add a bold, chilli-forward accompaniment to everyday meals with Ghar Ka Mirch Ka Achar. Serve alongside dal, rice, roti, or paratha. 400g pack.",
-        size: "400g",
-        image: PRODUCT_IMAGES.MIRCH_ACHAR,
-        brand: { "@type": "Brand", name: SITE_NAME },
-        countryOfOrigin: { "@type": "Country", name: "India" },
-        category:
-          "Food, Beverages & Tobacco > Food Items > Condiments & Sauces > Pickles",
-        additionalProperty: [
-          {
-            "@type": "PropertyValue",
-            name: "Ingredients",
-            value: "Green chillies, mustard oil, salt and spices",
-          },
-          {
-            "@type": "PropertyValue",
-            name: "Pack Size",
-            value: "400g",
-          },
-        ],
-        offers: buildOffer(
-          `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle`,
-          "219.00",
-        ),
-      },
-      {
-        "@type": "Product",
-        "@id": `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle#200g`,
-        sku: "ZWofOslgko0mL5rSPn70-200g",
-        mpn: "GKO-MKA-200",
-        name: "GHAR KA Mirch Ka Achar - 200g",
-        description:
-          "Add a bold, chilli-forward accompaniment to everyday meals with Ghar Ka Mirch Ka Achar. Convenient 200g pack.",
-        size: "200g",
-        image: PRODUCT_IMAGES.MIRCH_ACHAR,
-        brand: { "@type": "Brand", name: SITE_NAME },
-        countryOfOrigin: { "@type": "Country", name: "India" },
-        category:
-          "Food, Beverages & Tobacco > Food Items > Condiments & Sauces > Pickles",
-        additionalProperty: [
-          {
-            "@type": "PropertyValue",
-            name: "Ingredients",
-            value: "Green chillies, mustard oil, salt and spices",
-          },
-          {
-            "@type": "PropertyValue",
-            name: "Pack Size",
-            value: "200g",
-          },
-        ],
-        offers: buildOffer(
-          `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle`,
-          "219.00",
-        ),
-      },
-    ],
-  },
-
-  // 2. GHAR KA HONEY (ProductGroup with 200ml & 500g variants)
-  {
-    "@type": "ProductGroup",
-    "@id": `${SITE_URL}/product/ghar-ka-honey#productgroup`,
-    name: "GHAR KA HONEY",
-    description:
-      "Enjoy the natural sweetness, delicate floral notes, and rich aroma of Ghar Ka Honey. Drizzle over breakfast, stir into a warm drink, or use in desserts.",
-    url: `${SITE_URL}/product/ghar-ka-honey`,
-    image: PRODUCT_IMAGES.HONEY,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    productGroupID: "ao89cm2OF6P7grMhxriz",
-    variesBy: ["https://schema.org/size"],
-    hasVariant: [
-      {
-        "@type": "Product",
-        "@id": `${SITE_URL}/product/ghar-ka-honey#200ml`,
-        sku: "ao89cm2OF6P7grMhxriz",
-        mpn: "GKO-HNY-200",
-        name: "GHAR KA HONEY - 200ml",
-        description:
-          "Natural raw honey with delicate floral notes and a rich aroma. 200ml pack.",
-        size: "200ml",
-        image: PRODUCT_IMAGES.HONEY,
-        brand: { "@type": "Brand", name: SITE_NAME },
-        countryOfOrigin: { "@type": "Country", name: "India" },
-        category:
-          "Food, Beverages & Tobacco > Food Items > Condiments & Sauces > Honey",
-        additionalProperty: [
-          {
-            "@type": "PropertyValue",
-            name: "Ingredients",
-            value: "Natural raw honey",
-          },
-          {
-            "@type": "PropertyValue",
-            name: "Pack Size",
-            value: "200ml",
-          },
-        ],
-        offers: buildOffer(`${SITE_URL}/product/ghar-ka-honey`, "299.00"),
-      },
-      {
-        "@type": "Product",
-        "@id": `${SITE_URL}/product/ghar-ka-honey#500g`,
-        sku: "ao89cm2OF6P7grMhxriz-500g",
-        mpn: "GKO-HNY-500",
-        name: "GHAR KA HONEY - 500g",
-        description:
-          "Enjoy the natural sweetness, delicate floral notes, and rich aroma of Ghar Ka Honey. Convenient 500g pack.",
-        size: "500g",
-        image: PRODUCT_IMAGES.HONEY,
-        brand: { "@type": "Brand", name: SITE_NAME },
-        countryOfOrigin: { "@type": "Country", name: "India" },
-        category:
-          "Food, Beverages & Tobacco > Food Items > Condiments & Sauces > Honey",
-        additionalProperty: [
-          {
-            "@type": "PropertyValue",
-            name: "Ingredients",
-            value: "Natural raw honey",
-          },
-          {
-            "@type": "PropertyValue",
-            name: "Pack Size",
-            value: "500g",
-          },
-        ],
-        offers: buildOffer(`${SITE_URL}/product/ghar-ka-honey`, "499.00"),
-      },
-    ],
-  },
-
-  // 3. PAHADI SALT (Single Product - 100g)
-  {
-    "@type": "Product",
-    "@id": `${SITE_URL}/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies#product`,
-    sku: "ehZZCz1I6DHi4w6dhLRg",
-    mpn: "GKO-SLT-100",
-    name: "Pahadi Salt with Dhaniya, Garlic and Green Chillies",
-    description:
-      "Bring an aromatic Pahadi-style seasoning to everyday meals. Himalayan salt is combined with coriander, garlic, and green chilli for savory, herby flavor with a gentle chilli kick.",
-    size: "100g",
-    image: PRODUCT_IMAGES.PAHADI_SALT,
-    brand: { "@type": "Brand", name: SITE_NAME },
-    countryOfOrigin: { "@type": "Country", name: "India" },
-    category: "Food, Beverages & Tobacco > Food Items > Seasonings & Spices",
-    additionalProperty: [
-      {
-        "@type": "PropertyValue",
-        name: "Ingredients",
-        value: "Salt, garlic, coriander and green chilli",
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Pack Size",
-        value: "100g",
-      },
-    ],
-    offers: buildOffer(
-      `${SITE_URL}/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies`,
-      "99.00",
-    ),
-  },
-];
 
 // ────────────────────────────────────────────────────────────────────────────
 // HOOKS FOR RESPONSIVE DESIGN & VIEWPORT DETECTION
@@ -385,77 +127,42 @@ const HomePage = () => {
     return [...productsById.values()];
   }, [homeProducts]);
 
-  // Attach genuine backend ratings & reviews dynamically (never static fake reviews)
-  const enrichedCatalogSchemas = useMemo(() => {
-    const attachRealReviews = (productNode, groupId) => {
-      const matched = allHomepageProducts.find(
-        (p) =>
-          p?.id === productNode.sku ||
-          p?.id === groupId ||
-          (p?.slug && productNode.offers?.url?.includes(p.slug)),
-      );
-      if (!matched) return productNode;
+  const liveCatalogSchema = useMemo(() => {
+    const items = allHomepageProducts
+      .filter((product) => {
+        const name = product.name || product.title;
+        return Boolean(name && (product.slug || product.id));
+      })
+      .map((product, index) => {
+        const slug = product.slug || product.id;
+        const productUrl = `${SITE_URL}/product/${slug}`;
+        const images = [
+          product.image,
+          product.banner,
+          ...(Array.isArray(product.images) ? product.images : []),
+        ]
+          .filter((image) => typeof image === "string" && image.length > 0)
+          .map((image) =>
+            image.startsWith("http")
+              ? image
+              : `${SITE_URL}${image.startsWith("/") ? "" : "/"}${image}`,
+          );
 
-      const updated = { ...productNode };
-      const ratingVal = Number(matched.rating || matched.averageRating || 0);
-      const countVal = Number(
-        matched.reviewCount || matched.reviews?.length || 0,
-      );
-
-      if (ratingVal > 0 && countVal > 0) {
-        updated.aggregateRating = {
-          "@type": "AggregateRating",
-          ratingValue: ratingVal.toFixed(1),
-          reviewCount: String(countVal),
-          bestRating: "5",
-          worstRating: "1",
-        };
-      }
-
-      if (Array.isArray(matched.reviews) && matched.reviews.length > 0) {
-        const validReviews = matched.reviews
-          .filter((r) => Number(r?.rating) > 0 && (r?.comment || r?.reviewBody))
-          .slice(0, 3)
-          .map((r) => ({
-            "@type": "Review",
-            author: {
-              "@type": "Person",
-              name: r.userName || r.author || "Verified Buyer",
-            },
-            datePublished: r.createdAt
-              ? new Date(r.createdAt).toISOString().split("T")[0]
-              : "2026-11-01",
-            reviewBody: r.comment || r.reviewBody,
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: String(r.rating),
-              bestRating: "5",
-              worstRating: "1",
-            },
-          }));
-
-        if (validReviews.length > 0) {
-          updated.review = validReviews;
-        }
-      }
-
-      return updated;
-    };
-
-    return BASE_CATALOG_SCHEMAS.map((entry) => {
-      if (
-        entry["@type"] === "ProductGroup" &&
-        Array.isArray(entry.hasVariant)
-      ) {
         return {
-          ...entry,
-          hasVariant: entry.hasVariant.map((variant) =>
-            attachRealReviews(variant, entry.productGroupID),
-          ),
+          "@type": "ListItem",
+          position: index + 1,
+          name: product.name || product.title,
+          url: productUrl,
+          ...(images.length ? { image: images[0] } : {}),
         };
-      }
-      return attachRealReviews(entry, entry.sku);
-    });
+      });
+
+    return {
+      "@type": "ItemList",
+      "@id": `${SITE_URL}/#live-products`,
+      name: "Shop Ghar Ka Organic Himalayan Products",
+      itemListElement: items,
+    };
   }, [allHomepageProducts]);
 
   // Master Schema.org Graph unlocking Google Shopping, Brand Profile & Rich Snippets
@@ -473,7 +180,7 @@ const HomePage = () => {
           image: OG_COVER,
           logo: `${SITE_URL}/logo/gharka-logo-full.png`,
           telephone: "+91-9897447525",
-          email: "care@gharkaorganic.com",
+          email: "gharkaorganic@gmail.com",
           url: `${SITE_URL}/`,
           address: {
             "@type": "PostalAddress",
@@ -496,7 +203,6 @@ const HomePage = () => {
             "https://www.instagram.com/gharkaorganic/",
             "https://www.facebook.com/gharkaorganic",
           ],
-          priceRange: "₹99 – ₹499",
           openingHoursSpecification: [
             {
               "@type": "OpeningHoursSpecification",
@@ -525,7 +231,7 @@ const HomePage = () => {
           url: `${SITE_URL}/`,
           name: "Ghar Ka Organic – Mirch Ka Achar, Natural Raw Honey & Pahadi Salt from Uttarakhand",
           description:
-            "Buy authentic Himalayan organic food from Uttarakhand. Ghar Ka Organic offers homemade Mirch Ka Achar, natural raw honey & Pahadi Salt with free shipping across India.",
+            "Buy Himalayan food products from Ghar Ka Organic. Delivery options and applicable shipping charges are confirmed before dispatch.",
           isPartOf: { "@id": `${SITE_URL}/#website` },
           about: { "@id": `${SITE_URL}/#organization` },
           primaryImageOfPage: {
@@ -566,77 +272,10 @@ const HomePage = () => {
             "query-input": "required name=search_term_string",
           },
         },
-        {
-          "@type": "ItemList",
-          "@id": `${SITE_URL}/#bestsellers`,
-          name: "Ghar Ka Organic Products",
-          description:
-            "Authentic Himalayan organic food products from Ghar Ka Organic",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: "GHAR KA Mirch Ka Achar (Green Chilly Pickle)",
-              url: `${SITE_URL}/product/ghar-ka-mirch-ka-achar-green-chilly-pickle`,
-              image: PRODUCT_IMAGES.MIRCH_ACHAR[0],
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: "GHAR KA HONEY",
-              url: `${SITE_URL}/product/ghar-ka-honey`,
-              image: PRODUCT_IMAGES.HONEY[0],
-            },
-            {
-              "@type": "ListItem",
-              position: 3,
-              name: "Pahadi Salt with Dhaniya, Garlic and Green Chillies",
-              url: `${SITE_URL}/product/pahadi-salt-with-dhaniya-garlic-and-green-chillies`,
-              image: PRODUCT_IMAGES.PAHADI_SALT[0],
-            },
-          ],
-        },
-        {
-          "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "What products does Ghar Ka Organic offer?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Ghar Ka Organic offers authentic Himalayan organic food products from Uttarakhand including GHAR KA Mirch Ka Achar (Green Chilly Pickle in 200g and 400g packs), GHAR KA HONEY (natural raw honey in 200ml and 500g packs), and Pahadi Salt with Dhaniya, Garlic and Green Chillies (100g pack).",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Are Ghar Ka Organic products free from artificial preservatives?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Yes. Every product is made in small batches in Uttarakhand using simple, natural ingredients—such as green chillies, mustard oil, Himalayan salt, coriander, garlic, and raw honey—without artificial colors or synthetic preservatives.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Do you offer free shipping across India?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Yes, we deliver across India with free shipping (₹0) and typical delivery in 4–7 business days.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "What is your return policy?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "We offer a 7-day return window via mail-in return with free return shipping and no restocking fees.",
-              },
-            },
-          ],
-        },
-        ...enrichedCatalogSchemas,
+        liveCatalogSchema,
       ],
     }),
-    [enrichedCatalogSchemas],
+    [liveCatalogSchema],
   );
 
   const getProducts = useCallback(
@@ -698,7 +337,7 @@ const HomePage = () => {
         </title>
         <meta
           name="description"
-          content="Shop authentic Himalayan organic food from Uttarakhand. Ghar Ka Organic offers homemade Mirch Ka Achar (Green Chilly Pickle), natural raw honey &amp; Pahadi Salt with dhaniya, garlic and green chillies. Free shipping on orders above ₹499."
+          content="Shop Himalayan food products from Uttarakhand, including homemade Mirch Ka Achar, natural raw honey, and Pahadi Salt."
         />
         <meta
           name="keywords"
@@ -714,7 +353,7 @@ const HomePage = () => {
         />
         <meta
           property="og:description"
-          content="Authentic Himalayan organic food products from Uttarakhand — Mirch Ka Achar, natural raw honey, and Pahadi Salt. Free shipping on orders above ₹499."
+          content="Himalayan food products from Uttarakhand — Mirch Ka Achar, natural raw honey, and Pahadi Salt."
         />
         <meta property="og:url" content={`${SITE_URL}/`} />
         <meta property="og:image" content={OG_COVER} />
@@ -729,7 +368,7 @@ const HomePage = () => {
         />
         <meta
           name="twitter:description"
-          content="Pure Himalayan organic food products from Uttarakhand with free shipping across India."
+          content="Explore Himalayan food products from Ghar Ka Organic. Delivery options and applicable shipping charges are confirmed before dispatch."
         />
         <meta name="twitter:image" content={OG_COVER} />
 
@@ -742,6 +381,16 @@ const HomePage = () => {
       <section className="w-full">
         <HeroSection />
       </section>
+
+      <header className="mx-auto max-w-7xl px-4 py-6 text-center sm:px-6 lg:px-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#315c3c] sm:text-3xl">
+          Shop Himalayan Food Products from Uttarakhand
+        </h1>
+        <p className="mx-auto mt-2 max-w-2xl text-sm text-neutral-600 sm:text-base">
+          Explore Mirch Ka Achar, raw honey, Pahadi salt, and more from Ghar Ka
+          Organic.
+        </p>
+      </header>
 
       <ProductSectionTabs title="New to Ghar Ka Organic? Start Here" />
 
@@ -766,6 +415,72 @@ const HomePage = () => {
       <ViewportLoader rootMargin="300px">
         <ReviewsGrid showSchema={false} />
       </ViewportLoader>
+
+      <section
+        aria-labelledby="google-reviews-title"
+        className="border-y border-[#ece8df] bg-[#faf8f5] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            {/* Left: Warm, Simple Copy */}
+            <div className="max-w-xl">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#315c3c]">
+                Google Reviews
+              </p>
+              <h2
+                id="google-reviews-title"
+                className="mt-2.5 text-2xl font-normal leading-snug tracking-tight text-[#17261b] sm:text-3xl">
+                Honest words from families who bring our food home.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#5c665d] sm:text-base">
+                Read verified customer feedback on our Google Business Profile,
+                or share your own experience with Ghar Ka Organic.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <a
+                  href={GOOGLE_REVIEWS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#315c3c] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#25482f]">
+                  Read Google Reviews
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Minimal Location Card */}
+            <div className="w-full max-w-sm rounded-xl border border-[#e6e1d6] bg-white p-5 sm:p-6">
+              <div className="flex items-start gap-3.5">
+                <MapPin
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#315c3c]"
+                />
+                <div>
+                  <p className="text-base font-medium text-[#17261b]">
+                    Ghar Ka Organic
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#687269]">
+                    Ward No. 2, Nalni, Nainital
+                    <br />
+                    Uttarakhand 263159, India
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 border-t border-[#f0ede6] pt-4">
+                <a
+                  href={GOOGLE_REVIEWS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#315c3c] hover:underline underline-offset-4">
+                  View on Google Maps
+                  <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* LATEST BLOGS */}
       <ViewportLoader rootMargin="300px">

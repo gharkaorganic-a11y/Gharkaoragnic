@@ -11,7 +11,6 @@ import Footer from "../components/footer/Footer";
 import WhatsAppFooterBar from "../../shared/components/WhatsAppFooterBar";
 import WhatsAppButton from "../../shared/components/WhatsAppButton";
 import CartDrawer from "../features/cart/components/CartDrawer";
-import RecentPurchasePopup from "../components/notifications/RecentPurchasePopup";
 import { StorefrontDesignProvider } from "../features/storefront/StorefrontDesignProvider";
 
 const UserLayout = () => {
@@ -51,7 +50,6 @@ const UserLayout = () => {
             <WhatsAppFooterBar />
           </>
         )}
-        <RecentPurchasePopup />
         <CartDrawer />
       </div>
     </StorefrontDesignProvider>

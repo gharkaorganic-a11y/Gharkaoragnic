@@ -26,43 +26,6 @@ const SORT_OPTIONS = [
   { value: "popularity_desc", label: "Most Popular" },
 ];
 
-const MERCHANT_RETURN_POLICY = {
-  "@type": "MerchantReturnPolicy",
-  applicableCountry: "IN",
-  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 7,
-  returnMethod: "https://schema.org/ReturnByMail",
-  returnFees: "https://schema.org/FreeReturn",
-};
-
-const OFFER_SHIPPING_DETAILS = {
-  "@type": "OfferShippingDetails",
-  shippingRate: {
-    "@type": "MonetaryAmount",
-    value: "0.00",
-    currency: "INR",
-  },
-  shippingDestination: {
-    "@type": "DefinedRegion",
-    addressCountry: "IN",
-  },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: {
-      "@type": "QuantitativeValue",
-      minValue: 0,
-      maxValue: 1,
-      unitCode: "DAY",
-    },
-    transitTime: {
-      "@type": "QuantitativeValue",
-      minValue: 4,
-      maxValue: 7,
-      unitCode: "DAY",
-    },
-  },
-};
-
 /* ───────── SKELETON ───────── */
 const ProductSkeleton = () => (
   <div className="flex flex-col h-full animate-pulse">
@@ -146,7 +109,7 @@ const BestSellersPage = () => {
           "@id": `${CANONICAL}#webpage`,
           name: "Best Selling Organic Products | Ghar Ka Organic",
           description:
-            "Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt with free shipping across India.",
+            "Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Delivery options and applicable charges are confirmed before dispatch.",
           url: CANONICAL,
           image: HERO_IMAGE,
           inLanguage: "en-IN",
@@ -184,41 +147,16 @@ const BestSellersPage = () => {
           "@id": `${CANONICAL}#itemlist`,
           name: "Ghar Ka Organic Best Sellers",
           itemListElement:
-            displayProducts?.slice(0, 10).map((p, i) => {
-              const productUrl = `${BASE_URL}/product/${p.slug || p.id}`;
-              const itemNode = {
-                "@type": "Product",
-                name: p.name,
-                url: productUrl,
-                image: p.banner || p.images?.[0] || HERO_IMAGE,
-                brand: {
-                  "@type": "Brand",
-                  name: "Ghar Ka Organic",
-                },
-              };
-
-              if (Number(p.price) > 0) {
-                itemNode.offers = {
-                  "@type": "Offer",
-                  url: productUrl,
-                  priceCurrency: "INR",
-                  price: Number(p.price).toFixed(2),
-                  availability:
-                    Number(p.stock ?? 1) > 0
-                      ? "https://schema.org/InStock"
-                      : "https://schema.org/OutOfStock",
-                  itemCondition: "https://schema.org/NewCondition",
-                  hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
-                  shippingDetails: OFFER_SHIPPING_DETAILS,
-                };
-              }
-
+            displayProducts?.slice(0, 10).map((product, index) => {
+              const productUrl = `${BASE_URL}/product/${product.slug || product.id}`;
               return {
                 "@type": "ListItem",
-                position: i + 1,
+                position: index + 1,
                 url: productUrl,
-                name: p.name,
-                item: itemNode,
+                name: product.name,
+                ...(product.banner || product.images?.[0]
+                  ? { image: product.banner || product.images[0] }
+                  : {}),
               };
             }) || [],
         },
@@ -235,7 +173,7 @@ const BestSellersPage = () => {
         </title>
         <meta
           name="description"
-          content="Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Free shipping on orders above ₹499."
+          content="Shop Ghar Ka Organic products from Uttarakhand — Mirch Ka Achar (Green Chilly Pickle), natural raw honey, and Pahadi Salt. Delivery options and applicable charges are confirmed before dispatch."
         />
         <link rel="canonical" href={CANONICAL} />
         <meta
@@ -258,7 +196,7 @@ const BestSellersPage = () => {
         />
         <meta
           property="og:description"
-          content="Shop homemade Mirch Ka Achar, natural raw honey, and Pahadi Salt from Uttarakhand with free shipping across India."
+          content="Shop homemade Mirch Ka Achar, natural raw honey, and Pahadi Salt from Uttarakhand. Delivery options and applicable charges are confirmed before dispatch."
         />
         <meta property="og:url" content={CANONICAL} />
         <meta property="og:image" content={HERO_IMAGE} />
@@ -314,11 +252,11 @@ const BestSellersPage = () => {
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-gray-500 font-normal">
             <span className="inline-flex items-center gap-1">
               <span className="text-[#008060] font-semibold">&#10003;</span>{" "}
-              100% natural ingredients
+              Traditional Himalayan food products
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="text-[#008060] font-semibold">&#10003;</span> No
-              unnecessary preservatives
+              Product ingredients listed on each page
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="text-[#008060] font-semibold">&#10003;</span>{" "}
@@ -326,7 +264,7 @@ const BestSellersPage = () => {
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="text-[#008060] font-semibold">&#10003;</span>{" "}
-              Free shipping across India on orders above ₹499
+              Delivery availability and charges confirmed before dispatch
             </span>
           </div>
         </div>
@@ -450,10 +388,15 @@ const BestSellersPage = () => {
               Shipping &amp; Return Promise
             </h3>
             <p>
-              Orders ship across India with <strong>free shipping (₹0)</strong>{" "}
-              and typical delivery in <strong>4–7 business days</strong>, backed
-              by our <strong>7-day return policy</strong> with free mail-in
-              returns.
+              Delivery availability, timelines, and applicable charges are
+              confirmed before your order is finalized. If an order arrives
+              damaged, contact us within the time stated in our{" "}
+              <Link
+                to="/pages/shipping"
+                className="font-medium text-[#315c3c] underline underline-offset-2">
+                shipping policy
+              </Link>{" "}
+              for help.
             </p>
           </div>
         </div>
@@ -472,21 +415,21 @@ const BestSellersPage = () => {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">4–7 Days</div>
+              <div className="text-2xl font-bold">PAN-India</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                India Delivery
+                Delivery support
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">7 Days</div>
+              <div className="text-2xl font-bold">Transit</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Easy Returns
+                Damage support
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">Free</div>
+              <div className="text-2xl font-bold">Before dispatch</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Shipping Across India
+                Delivery details confirmed
               </div>
             </div>
           </div>

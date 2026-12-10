@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ShieldCheck,
@@ -39,19 +40,6 @@ const EMPTY_FORM = {
   city: "",
   state: "",
   pincode: "",
-};
-
-// Fallback demo product if user visits directly without active cart
-const DEMO_CHECKOUT_ITEM = {
-  id: "prod-a2-badri-ghee-500ml",
-  productId: "prod-a2-badri-ghee-500ml",
-  name: "A2 Badri Cow Desi Ghee (Bilona Churned)",
-  image: "/banners/ghee-1500x500.webp",
-  price: 1350,
-  originalPrice: 1550,
-  quantity: 1,
-  selectedQuantity: 1,
-  selectedSize: "500 ml",
 };
 
 const readStoredItems = () => {
@@ -144,7 +132,7 @@ const DiscountCodeForm = ({
 );
 
 const AddressPage = () => {
-  const { user, address, saveAddress } = useAuth();
+  const { user, address } = useAuth();
   const { cart, remove, setCartOpen } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
@@ -168,13 +156,13 @@ const AddressPage = () => {
   const [discountError, setDiscountError] = useState("");
   const [validatingDiscount, setValidatingDiscount] = useState(false);
 
-  // Fallback ladder: location.state -> sessionStorage -> CartContext -> Demo item
+  // Restore a real checkout selection from navigation, storage, or the cart.
   const sourceItems = useMemo(() => {
     if (location.state?.items?.length) return location.state.items;
     const stored = readStoredItems();
     if (stored.length) return stored;
     if (cart && cart.length) return cart;
-    return [DEMO_CHECKOUT_ITEM];
+    return [];
   }, [location.state?.items, cart]);
 
   const items = useMemo(
@@ -233,7 +221,9 @@ const AddressPage = () => {
     try {
       const raw = localStorage.getItem("gharka_saved_delivery_address");
       if (raw) saved = JSON.parse(raw);
-    } catch (e) {}
+    } catch (error) {
+      console.warn("Could not restore saved checkout address:", error);
+    }
 
     const initialNameParts = parseFullName(
       saved?.name || address?.name || user?.name || "",
@@ -483,7 +473,42 @@ const AddressPage = () => {
     }
   };
 
+  if (!items.length) {
+    return (
+      <>
+        <Helmet>
+          <title>Checkout | Ghar Ka Organic</title>
+          <meta name="robots" content="noindex, follow" />
+        </Helmet>
+        <main className="flex min-h-[70vh] items-center justify-center bg-white px-4 text-center">
+          <div className="max-w-md">
+            <ShoppingBag
+              className="mx-auto h-10 w-10 text-[#315c3c]"
+              aria-hidden="true"
+            />
+            <h1 className="mt-4 text-2xl font-semibold text-[#263329]">
+              Your cart is empty
+            </h1>
+            <p className="mt-2 text-sm text-[#687267]">
+              Add a product to your cart before starting checkout.
+            </p>
+            <Link
+              to="/all-products"
+              className="mt-6 inline-flex rounded-lg bg-[#315c3c] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#25482f]">
+              Explore products
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
   return (
+    <>
+      <Helmet>
+        <title>Secure Checkout | Ghar Ka Organic</title>
+        <meta name="robots" content="noindex, follow" />
+      </Helmet>
     <div className="min-h-screen bg-white text-[#121212] font-sans selection:bg-[#315c3c] selection:text-white">
       {/* ── TOP HEADER: CLEAN LOGO & SECURE BADGE ── */}
       <header className="border-b border-neutral-200/80 bg-white sticky top-0 z-40">
@@ -1105,6 +1130,7 @@ const AddressPage = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 

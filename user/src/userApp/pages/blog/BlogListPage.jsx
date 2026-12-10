@@ -1,13 +1,18 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, X } from "lucide-react";
+import { Search, X, ShoppingBag, ArrowRight } from "lucide-react";
 import {
   allBlogs,
+  BLOG_PRODUCTS,
   getAllCategories,
   getBlogsByCategory,
+  getProductForBlog,
+  calculateReadTime,
   searchBlogs,
 } from "../data/blogData";
+import { useProducts } from "../../features/product/context/useProductContext";
+import { mergeWithLiveProduct } from "../../features/product/context/productContextUtils";
 
 const SITE_URL = "https://gharkaorganic.com";
 const LOGO_URL = `${SITE_URL}/logo/gharka-logo-full.png`;
@@ -37,8 +42,16 @@ const useDebounce = (value, delay = 300) => {
 };
 
 const BlogListPage = () => {
+  const { productsById } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const categories = useMemo(() => getAllCategories(), []);
+  const pantryProducts = useMemo(
+    () =>
+      Object.values(BLOG_PRODUCTS).map((item) =>
+        mergeWithLiveProduct(item, productsById),
+      ),
+    [productsById],
+  );
 
   const urlCategory = searchParams.get("category");
   const urlSearch = searchParams.get("search") || "";
@@ -168,7 +181,7 @@ const BlogListPage = () => {
         {
           "@type": "ListItem",
           position: 2,
-          name: "Blog",
+          name: "Blogs",
           item: `${SITE_URL}/blogs`,
         },
       ],
@@ -202,7 +215,11 @@ const BlogListPage = () => {
         <link rel="canonical" href={`${SITE_URL}/blogs`} />
         <meta
           name="robots"
-          content={`index, follow, max-image-preview:large${showNoResults ? ", noindex" : ""}`}
+          content={
+            showNoResults
+              ? "noindex, follow"
+              : "index, follow, max-image-preview:large"
+          }
         />
 
         {/* Open Graph */}
@@ -381,6 +398,12 @@ const BlogListPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-12 lg:gap-y-16">
                 {paginatedBlogs.map((post) => {
                   const postImg = resolveImageUrl(post.image);
+                  const readTime = calculateReadTime(post.content);
+                  const relatedProduct = mergeWithLiveProduct(
+                    getProductForBlog(post),
+                    productsById,
+                  );
+
                   return (
                     <article key={post.slug} className="group flex flex-col">
                       <Link
@@ -410,22 +433,33 @@ const BlogListPage = () => {
                           <Link to={`/blogs/${post.slug}`}>{post.title}</Link>
                         </h2>
 
-                        <div className="text-xs sm:text-[13px] tracking-wider uppercase text-neutral-500 font-light mb-3">
+                        <div className="flex items-center gap-2 text-xs sm:text-[13px] tracking-wider uppercase text-neutral-500 font-light mb-3">
                           <time dateTime={post.date}>
                             {formatDate(post.date)}
                           </time>
+                          <span className="text-neutral-300">•</span>
+                          <span>{readTime}</span>
                         </div>
 
                         <p className="text-neutral-600 font-light text-[14.5px] sm:text-[15.5px] leading-relaxed line-clamp-3 mb-4">
                           {post.excerpt}
                         </p>
 
-                        <div className="mt-auto pt-1">
+                        <div className="mt-auto pt-2 flex items-center justify-between gap-3">
                           <Link
                             to={`/blogs/${post.slug}`}
                             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#121212] group-hover:gap-2.5 transition-all">
                             Read article <span aria-hidden="true">&rarr;</span>
                           </Link>
+
+                          {relatedProduct && (
+                            <Link
+                              to={`${relatedProduct.link}?utm_source=blog_list&utm_medium=card_pill&utm_campaign=${post.slug}`}
+                              className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-[#315c3c] bg-[#faf8f5] hover:bg-[#315c3c] hover:text-white border border-[#e8e3da] px-3 py-1 rounded-full transition-colors">
+                              <ShoppingBag size={12} />
+                              Shop ₹{relatedProduct.price}
+                            </Link>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -540,6 +574,87 @@ const BlogListPage = () => {
               </button>
             </div>
           )}
+
+          {/* SHOP OUR HIMALAYAN PANTRY — DIRECT E-COMMERCE STRIP */}
+          <section
+            aria-label="Shop Our Himalayan Pantry"
+            className="mt-20 pt-14 border-t border-neutral-200">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#315c3c] font-semibold">
+                  Small-Batch • Made in Nainital, Uttarakhand
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-normal text-[#121212] tracking-tight mt-1">
+                  Shop Our Himalayan Pantry
+                </h2>
+              </div>
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-medium text-[#121212] hover:text-[#315c3c] transition-colors">
+                Explore All Products <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {pantryProducts.map((item) => {
+                const discount =
+                  item.mrp && item.mrp > item.price
+                    ? Math.round(((item.mrp - item.price) / item.mrp) * 100)
+                    : 0;
+                const url = `${item.link}?utm_source=blog_list&utm_medium=pantry_strip`;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col bg-white border border-neutral-200/90 rounded-md overflow-hidden hover:shadow-md transition-shadow">
+                    <Link
+                      to={url}
+                      className="relative block aspect-square overflow-hidden bg-[#faf8f5]">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {discount > 0 && (
+                        <span className="absolute top-3 left-3 bg-[#121212] text-white text-[10px] font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-sm">
+                          {discount}% OFF
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="p-4 sm:p-5 flex flex-col flex-1">
+                      <div className="text-xs text-neutral-500 mb-1.5">
+                        {item.weight.split("(")[0].trim()}
+                      </div>
+
+                      <h3 className="text-base font-medium text-[#121212] group-hover:text-[#315c3c] transition-colors line-clamp-2 leading-snug">
+                        <Link to={url}>{item.title}</Link>
+                      </h3>
+
+                      <div className="flex items-baseline gap-2 mt-2 mb-4">
+                        <span className="text-lg font-semibold text-[#121212]">
+                          ₹{item.price}
+                        </span>
+                        {item.mrp > item.price && (
+                          <span className="text-xs text-neutral-400 line-through">
+                            ₹{item.mrp}
+                          </span>
+                        )}
+                      </div>
+
+                      <Link
+                        to={url}
+                        className="mt-auto w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#121212] hover:bg-[#315c3c] text-white text-xs sm:text-sm font-medium rounded-sm transition-colors">
+                        <ShoppingBag size={14} />
+                        Shop Now
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </main>
       </div>
     </>

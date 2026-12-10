@@ -91,7 +91,7 @@ const BrandLogo = ({
       width={2172}
       height={724}
       decoding="async"
-      fetchPriority={fetchPriority}
+      fetchpriority={fetchPriority}
       className={`object-contain select-none ${baseClasses} ${symbolClassName}`.trim()}
     />
   );

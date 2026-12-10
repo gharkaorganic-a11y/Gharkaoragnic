@@ -1,20 +1,24 @@
 /**
  * productCacheService.js
  * High-performance, zero-waste Firestore product cache.
- * Protects Firebase billing by ensuring at most ONE read per hour/session across the app.
+ * Protects Firebase billing by sharing one catalog read across the app and cache window.
  * All subsequent searches, keystrokes, and filters run 100% in JavaScript memory (0 cost).
  */
 
 import { productService } from "./ProductService";
 
 const STORAGE_KEY = "gharka_cached_store_products_v2";
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour TTL (prevents excessive Firestore reads)
+const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minute TTL (prevents excessive Firestore reads)
 
 let memoryCache = null;
+let memoryCacheTimestamp = 0;
 let inFlightPromise = null;
 
 export const getCachedProductsFromStorage = () => {
-  if (memoryCache && Array.isArray(memoryCache) && memoryCache.length > 0) {
+  if (
+    Array.isArray(memoryCache) &&
+    Date.now() - memoryCacheTimestamp < CACHE_TTL_MS
+  ) {
     return memoryCache;
   }
 
@@ -27,10 +31,10 @@ export const getCachedProductsFromStorage = () => {
     if (
       parsed &&
       Date.now() - (parsed.timestamp || 0) < CACHE_TTL_MS &&
-      Array.isArray(parsed.products) &&
-      parsed.products.length > 0
+      Array.isArray(parsed.products)
     ) {
       memoryCache = parsed.products;
+      memoryCacheTimestamp = parsed.timestamp;
       return memoryCache;
     }
   } catch (err) {
@@ -40,16 +44,17 @@ export const getCachedProductsFromStorage = () => {
 };
 
 export const saveProductsToStorage = (products) => {
-  if (!Array.isArray(products) || products.length === 0) return;
+  if (!Array.isArray(products)) return;
   memoryCache = products;
+  memoryCacheTimestamp = Date.now();
   try {
     const payload = JSON.stringify({
-      timestamp: Date.now(),
+      timestamp: memoryCacheTimestamp,
       products,
     });
     sessionStorage.setItem(STORAGE_KEY, payload);
     localStorage.setItem(STORAGE_KEY, payload);
-  } catch (err) {
+  } catch {
     // Quota exceeded or private browsing mode
   }
 };
@@ -71,14 +76,16 @@ export const getLatestProductsCached = async () => {
   }
 
   inFlightPromise = (async () => {
+    let fetchError;
     try {
       // 3. Fetch from Firestore once
       const rawProducts = await productService.getAllProducts();
-      if (Array.isArray(rawProducts) && rawProducts.length > 0) {
+      if (Array.isArray(rawProducts)) {
         saveProductsToStorage(rawProducts);
         return rawProducts;
       }
     } catch (error) {
+      fetchError = error;
       console.warn("Firestore fetch failed, checking stale cache:", error);
       // If network fails, try stale cache before giving up
       try {
@@ -89,13 +96,14 @@ export const getLatestProductsCached = async () => {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.products)) return parsed.products;
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     } finally {
       inFlightPromise = null;
     }
-    return memoryCache || [];
+    if (Array.isArray(memoryCache)) return memoryCache;
+    throw fetchError || new Error("Product catalog fetch returned no data.");
   })();
 
   return inFlightPromise;

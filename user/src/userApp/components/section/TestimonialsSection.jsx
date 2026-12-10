@@ -3,45 +3,11 @@ import { Link } from "react-router-dom";
 import TestimonialCard from "../../../shared/components/TestimonialCard";
 import useTestimonials from "../../features/testimonials/hooks/useTestimonials";
 
-const FALLBACK_TESTIMONIALS = [
-  {
-    id: "f-1",
-    name: "Anita Joshi",
-    location: "Nainital, Uttarakhand",
-    rating: 5,
-    message:
-      "The authentic Kumaoni Mango Pickle tastes exactly like my grandmother used to make in Almora. Zero chemical aftertaste, purely homemade mustard oil taste. 10/10.",
-    date: "24 Oct",
-    verified: true,
-  },
-  {
-    id: "f-2",
-    name: "Rahul Verma",
-    location: "New Delhi",
-    rating: 5,
-    message:
-      "The A2 Bilona Desi Ghee has that rich golden granule texture and mountain aroma. My entire family loves the quality. So glad we discovered Ghar Ka Organic.",
-    date: "18 Oct",
-    verified: true,
-  },
-  {
-    id: "f-3",
-    name: "Meenakshi Pant",
-    location: "Dehradun, Uttarakhand",
-    rating: 5,
-    message:
-      "Raw Pahadi forest honey is genuinely unprocessed. You can taste the wild floral notes and natural warmth. Fast WhatsApp response and very safe packaging.",
-    date: "12 Oct",
-    verified: true,
-  },
-];
-
 const TestimonialsSection = () => {
-  const { testimonials, loading } = useTestimonials();
-  const visible =
-    testimonials && testimonials.length > 0
-      ? testimonials.slice(0, 3)
-      : FALLBACK_TESTIMONIALS;
+  const { testimonials, loading, error } = useTestimonials();
+  const visible = (Array.isArray(testimonials) ? testimonials : [])
+    .filter((testimonial) => testimonial.name && (testimonial.message || testimonial.content))
+    .slice(0, 3);
 
   return (
     <section className="w-full py-16 md:py-20 bg-white border-t border-[#eeeeea]">
@@ -49,7 +15,7 @@ const TestimonialsSection = () => {
         {/* ── HEADER ── */}
         <div className="text-center mb-10 md:mb-14">
           <p className="text-[11px] uppercase tracking-[0.22em] font-medium text-neutral-500 mb-2">
-            Loved Across India
+            Customer feedback
           </p>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-[#121212] tracking-tight">
             What Our Customers Say
@@ -70,7 +36,11 @@ const TestimonialsSection = () => {
               />
             ))}
           </div>
-        ) : (
+        ) : error ? (
+          <p role="alert" className="text-center text-sm text-neutral-600">
+            {error}
+          </p>
+        ) : visible.length ? (
           <div className="grid gap-6 md:gap-8 md:grid-cols-2 lg:grid-cols-3 items-stretch">
             {visible.map((t) => (
               <div
@@ -83,11 +53,15 @@ const TestimonialsSection = () => {
                   rating={t.rating}
                   date={t.date}
                   location={t.location}
-                  verified={t.verified !== false}
+                  verified={t.verified === true}
                 />
               </div>
             ))}
           </div>
+        ) : (
+          <p className="text-center text-sm text-neutral-600">
+            Customer testimonials will appear here when available.
+          </p>
         )}
 
         {/* ── CTA TO FULL REVIEWS PAGE ── */}
@@ -95,7 +69,7 @@ const TestimonialsSection = () => {
           <Link
             to="/reviews"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-medium bg-white text-[#121212] border border-[#e5e5e5] hover:border-[#121212] hover:bg-[#121212] hover:text-white transition-all duration-200">
-            <span>Read All Verified Customer Reviews</span>
+            <span>Read Customer Testimonials</span>
             <span>→</span>
           </Link>
         </div>

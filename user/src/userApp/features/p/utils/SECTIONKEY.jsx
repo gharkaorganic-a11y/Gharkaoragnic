@@ -29,6 +29,7 @@ export const routeAliases = {
 
   /* GHEE */
   ghee: "ghee",
+  "a2-desi-ghee": "ghee",
   "desi-ghee": "ghee",
   "a2-ghee": "ghee",
   "cow-ghee": "ghee",
@@ -42,6 +43,7 @@ export const routeAliases = {
 
   /* HONEY */
   honey: "honey",
+  "raw-forest-honey": "honey",
   "raw-honey": "honey",
   "pahadi-honey": "honey",
   "forest-honey": "honey",
@@ -96,12 +98,12 @@ export const routeAliases = {
 
 export const preferredSlug = {
   all: "collections",
-  pickle: "collections/pickles-chutneys",
+  pickle: "collections/pahadi-pickles",
   ghee: "collections/a2-desi-ghee",
   honey: "collections/raw-forest-honey",
-  spices: "collections/pahadi-salt-spices",
-  pahadiSalts: "collections/pahadi-salt-spices",
+  spices: "collections/pahadi-spices",
+  pahadiSalts: "collections/pahadi-salt",
   pahadiDals: "collections/pahadi-dals",
-  chutney: "collections/pickles-chutneys",
-  new: "best-sellers",
+  chutney: "collections/pahadi-chutney",
+  new: "shop/best-sellers",
 };

@@ -1,101 +1,103 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { homepageService } from "../services/homepageService";
+import { useProducts } from "../../product/context/useProductContext";
 
 const STALE = {
-  products:     1000 * 60 * 10,  // 10 min
-  categories:   1000 * 60 * 60,  // 1 hour
-  collections:  1000 * 60 * 60,  // 1 hour
-  testimonials: 1000 * 60 * 30,  // 30 min
+  categories: 1000 * 60 * 60,
+  testimonials: 1000 * 60 * 30,
+  collections: 1000 * 60 * 60,
 };
 
 export const useHomepageProducts = (sections = []) => {
-  const queryClient = useQueryClient();
+  const {
+    products: allProducts,
+    loading: productsLoading,
+    error: productsError,
+    reload,
+  } = useProducts();
 
-  const productResults = useQueries({
-    queries: sections.map((section) => ({
-      queryKey: ["homepage", "products-v4", section.key],
-      queryFn: async () => {
-        const data = await homepageService.getProductsByCollection(section.key, 8);
-
-        // BUG FIX: guard against non-array (service returned null/undefined on error)
-        if (!Array.isArray(data)) return [];
-
-        data.forEach((product) => {
-          if (!product?.id) return;
-          queryClient.setQueryData(
-            ["storeProducts", "id", product.id],
-            (old) => old ?? product,
-          );
-          if (product.slug) {
-            queryClient.setQueryData(
-              ["storeProducts", "slug", product.slug],
-              (old) => old ?? product,
+  const sectionProducts = useMemo(() => {
+    const result = {};
+    sections.forEach((section) => {
+      if (section.key === "all") {
+        result[section.key] = allProducts.slice(0, 8);
+      } else if (section.key === "new") {
+        result[section.key] = allProducts
+          .filter((product) => {
+            const types = Array.isArray(product.collectionTypes)
+              ? product.collectionTypes
+              : product.collectionTypes
+                ? [product.collectionTypes]
+                : [];
+            return (
+              product.isFeatured ||
+              product.isBestSeller ||
+              types.some((type) => String(type).toLowerCase() === "new")
             );
-          }
-        });
+          })
+          .slice(0, 8);
+      } else {
+        result[section.key] = allProducts
+          .filter((product) => {
+            const types = Array.isArray(product.collectionTypes)
+              ? product.collectionTypes
+              : product.collectionTypes
+                ? [product.collectionTypes]
+                : [];
+            return types.some(
+              (type) =>
+                String(type).toLowerCase() === section.key.toLowerCase(),
+            );
+          })
+          .slice(0, 8);
+      }
+    });
+    return result;
+  }, [allProducts, sections]);
 
-        return data;
-      },
-      staleTime: STALE.products,
-      // BUG FIX: gcTime must be >= staleTime, otherwise React Query
-      // discards the cache before it goes stale — you get unnecessary refetches
-      gcTime: STALE.products,
-      retry: 1,
-      enabled: !!section.key,
-    })),
-  });
-
-  // categories, testimonials, collections — fetched once, not used in UI
-  // but kept here so they warm the cache for other pages
   const { data: categories = [], isLoading: categoriesLoading } = useQuery({
     queryKey: ["homepage", "categories"],
-    queryFn:  () => homepageService.getHomepageCategories(),
+    queryFn: () => homepageService.getHomepageCategories(),
     staleTime: STALE.categories,
-    gcTime:    STALE.categories,
+    gcTime: STALE.categories,
     retry: 1,
   });
 
   const { data: testimonials = [], isLoading: testimonialsLoading } = useQuery({
     queryKey: ["homepage", "testimonials"],
-    queryFn:  () => homepageService.getTestimonials(),
+    queryFn: () => homepageService.getTestimonials(),
     staleTime: STALE.testimonials,
-    gcTime:    STALE.testimonials,
+    gcTime: STALE.testimonials,
     retry: 1,
   });
 
   const { data: collections = [], isLoading: collectionsLoading } = useQuery({
     queryKey: ["homepage", "collections"],
-    queryFn:  () => homepageService.getCollections(),
+    queryFn: () => homepageService.getCollections(),
     staleTime: STALE.collections,
-    gcTime:    STALE.collections,
+    gcTime: STALE.collections,
     retry: 1,
   });
 
-  const products = {};
-  const errors   = {};
-  const loadingKeys = [];
-
-  sections.forEach((section, i) => {
-    const r = productResults[i];
-    products[section.key] = r?.data ?? [];
-    if (r?.isLoading) loadingKeys.push(section.key);
-    if (r?.isError)   errors[section.key] = r.error?.message ?? "Failed to load";
-  });
+  const errors = productsError ? { products: productsError } : {};
+  const loadingKeys = productsLoading
+    ? sections.map((section) => section.key)
+    : [];
 
   return {
-    products,
+    products: sectionProducts,
     categories,
     testimonials,
     collections,
     loading:
-      productResults.some((r) => r.isLoading) ||
+      productsLoading ||
       categoriesLoading ||
       testimonialsLoading ||
       collectionsLoading,
     loadingKeys,
     errors,
     hasError: Object.keys(errors).length > 0,
-    refetchProducts: () =>
-      Promise.all(productResults.map((result) => result.refetch())),
+    refetchProducts: reload,
   };
 };

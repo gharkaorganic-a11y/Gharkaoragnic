@@ -10,7 +10,7 @@ import BrandLogo from "../../components/common/BrandLogo";
 /* ─────────────── SEO BRAND CONTEXT ─────────────── */
 const BRAND_NAME = "Ghar Ka Organic";
 const BRAND_DESC =
-  "GHAR KA (Ghar Ka Organic) began in Mangoli, Nainital, Uttarakhand — bringing homemade pickles, pure ghee, natural honey, traditional pahadi dals, spices, and pahadi salts without unnecessary chemicals or artificial preservatives.";
+  "Browse Ghar Ka Organic product collections, company information, and customer support pages.";
 const BASE_URL = "https://gharkaorganic.com";
 const CANONICAL = `${BASE_URL}/sitemap`;
 
@@ -26,76 +26,84 @@ const T = {
   border: "rgba(122,92,58,0.13)",
 };
 
-/* ─────────────── SITEMAP DATA (SEO ENRICHED) ─────────────── */
+/* ─────────────── SITEMAP DATA ─────────────── */
 const sitemapData = [
   {
     title: "Shop Himalayan Organic Products",
     icon: "🫙",
     accent: T.terracotta,
-    updated: "2026-04-15",
     links: [
       {
-        name: "A2 Desi Ghee from Uttarakhand",
-        path: "/collection/ghee",
-        desc: "Bilona churned, grass-fed cows",
+        name: "All Products",
+        path: "/collections",
+        desc: "Browse the current product catalog",
       },
       {
-        name: "Raw Forest Honey (Himalayan)",
-        path: "/collection/honey",
-        desc: "Unheated, multifloral forest honey",
+        name: "Desi Ghee",
+        path: "/collections/a2-desi-ghee",
+        desc: "Browse ghee products",
       },
       {
-        name: "Pahadi Achar (Traditional Pickles)",
-        path: "/collection/pickles",
-        desc: "Sun-cured, no preservatives",
+        name: "Honey",
+        path: "/collections/raw-forest-honey",
+        desc: "Browse honey products",
       },
       {
-        name: "Homemade Spices & Masala",
-        path: "/collection/masala",
-        desc: "Stone-ground Himalayan spices",
+        name: "Pahadi Pickles",
+        path: "/collections/pahadi-pickles",
+        desc: "Browse pickle products",
       },
       {
-        name: "Healthy Himalayan Snacks",
-        path: "/collection/snacks",
-        desc: "Millet & amaranth based",
+        name: "Pahadi Chutney",
+        path: "/collections/pahadi-chutney",
+        desc: "Browse chutney products",
+      },
+      {
+        name: "Pahadi Spices",
+        path: "/collections/pahadi-spices",
+        desc: "Browse spice products",
+      },
+      {
+        name: "Pahadi Salt",
+        path: "/collections/pahadi-salt",
+        desc: "Browse salt products",
+      },
+      {
+        name: "Pahadi Dals",
+        path: "/collections/pahadi-dals",
+        desc: "Browse dal products",
       },
       {
         name: "Best Sellers Collection",
         path: "/shop/best-sellers",
-        desc: "Most loved by customers",
+        desc: "Browse best-selling products",
       },
     ],
   },
   {
-    title: "Our Himalayan Heritage",
+    title: "Our Story & Content",
     icon: "🌿",
     accent: T.leaf,
-    updated: "2026-04-10",
     links: [
       {
-        name: "Our Story – Taste of Ghar Ka Khana",
+        name: "Our Story",
         path: "/our-story",
-        desc: "How GHAR KA started in Mangoli, Nainital",
+        desc: "Learn about Ghar Ka Organic",
       },
       {
-        name: "Mission – Vocal for Local India",
-        path: "/mission",
-        desc: "Supporting rural livelihoods",
+        name: "Customer Reviews",
+        path: "/reviews",
+        desc: "Read customer testimonials",
       },
       {
-        name: "Meet Women Farmers of Himalayas",
-        path: "/meet-the-makers",
-        desc: "The faces behind your food",
+        name: "Blogs & Recipes",
+        path: "/blogs",
+        desc: "Read our latest articles",
       },
       {
-        name: "Blog – Organic Food Benefits",
-        path: "/blog",
-        desc: "Recipes & health guides",
-      },
-      {
-        name: "Certifications & Lab Reports",
-        path: "/certifications",
-        desc: "FSSAI, organic certified",
+        name: "Trust & Authenticity",
+        path: "/trust-and-authenticity",
+        desc: "Product and sourcing information",
       },
     ],
   },
@@ -103,7 +111,6 @@ const sitemapData = [
     title: "Customer Support & Policies",
     icon: "📦",
     accent: T.earth,
-    updated: "2026-04-18",
     links: [
       {
         name: "Contact Ghar Ka Organic",
@@ -111,37 +118,35 @@ const sitemapData = [
         desc: "WhatsApp, email, call",
       },
       {
-        name: "Track Your Order",
-        path: "/track-order",
-        desc: "Live shipment status",
-      },
-      {
         name: "Shipping Information India",
-        path: "/shipping",
-        desc: "3-7 days PAN India",
+        path: "/pages/shipping",
+        desc: "Delivery options, timelines, and charges",
       },
       {
         name: "Returns & Refund Policy",
-        path: "/returns",
-        desc: "15-day freshness guarantee",
+        path: "/pages/return-policy",
+        desc: "48-hour reports for damaged or incorrect orders",
       },
       {
         name: "FAQs – Organic Products",
-        path: "/faqs",
+        path: "/faq",
         desc: "Storage, usage, authenticity",
       },
-      { name: "Privacy Policy", path: "/privacy", desc: "Data protection" },
-      { name: "Terms & Conditions", path: "/terms", desc: "Usage terms" },
+      {
+        name: "Privacy Policy",
+        path: "/pages/privacy-policy",
+        desc: "Privacy information",
+      },
     ],
   },
 ];
 
 /* ─────────────── POPULAR QUICK LINKS ─────────────── */
 const quickLinks = [
-  { name: "A2 Badri Ghee 500ml", path: "/products/a2-badri-ghee-500ml" },
-  { name: "Raw Forest Honey 1kg", path: "/products/raw-forest-honey-1kg" },
-  { name: "Lal Mirch Bharua Achar", path: "/products/lal-mirch-bharua-achar" },
-  { name: "Pahadi Haldi Powder", path: "/products/pahadi-haldi-powder" },
+  { name: "All Products", path: "/collections" },
+  { name: "Pahadi Pickles", path: "/collections/pahadi-pickles" },
+  { name: "Honey", path: "/collections/raw-forest-honey" },
+  { name: "Best Sellers", path: "/shop/best-sellers" },
 ];
 
 /* ─────────────── MAIN PAGE ─────────────── */
@@ -202,7 +207,7 @@ const SitemapPage = () => {
         <title>Sitemap | All Pages - {BRAND_NAME} Himalayan Organic Food</title>
         <meta
           name="description"
-          content={`Complete sitemap of ${BRAND_NAME}. Browse all collections: A2 Desi Ghee, Raw Forest Honey, Pahadi Pickles from Uttarakhand. ${totalLinks}+ pages.`}
+          content={`Browse ${BRAND_NAME} product collections, company information, and customer support pages.`}
         />
         <link rel="canonical" href={CANONICAL} />
         <meta
@@ -247,9 +252,8 @@ const SitemapPage = () => {
           <p
             className="max-w-2xl mx-auto text-sm sm:text-base leading-relaxed"
             style={{ color: T.muted }}>
-            Explore all {totalLinks}+ pages of {BRAND_NAME} — from our journey in
-            Mangoli, Nainital to homemade pickles, pure ghee, natural honey,
-            traditional pahadi dals, spices, and pahadi salts.
+            Browse {totalLinks} pages covering product collections, our story,
+            customer feedback, and store policies.
           </p>
 
           {/* Search hint */}
@@ -281,7 +285,7 @@ const SitemapPage = () => {
         {/* ───── QUICK LINKS ───── */}
         <section className="mb-12">
           <h2 className="text-lg font-semibold mb-4" style={{ color: T.ink }}>
-            Popular Products
+            Shop Product Categories
           </h2>
           <div className="flex flex-wrap gap-2">
             {quickLinks.map((link) => (
@@ -347,16 +351,6 @@ const SitemapPage = () => {
                 ))}
               </ul>
 
-              <div
-                className="mt-4 pt-4 border-t text-"
-                style={{ borderColor: T.border, color: T.muted }}>
-                Updated:{" "}
-                {new Date(section.updated).toLocaleDateString("en-IN", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </div>
             </article>
           ))}
         </section>
@@ -366,16 +360,10 @@ const SitemapPage = () => {
           className="text-center mt-16 pt-8 border-t text-xs"
           style={{ borderColor: T.border, color: T.muted }}>
           <p className="mb-2">
-            <strong style={{ color: T.ink }}>{BRAND_NAME}</strong> – Authentic
-            Himalayan Organic Food from Uttarakhand, India.
+            <strong style={{ color: T.ink }}>{BRAND_NAME}</strong> – Food
+            products from Uttarakhand, India.
           </p>
-          <p>
-            A2 Desi Ghee • Raw Forest Honey • Pahadi Pickles • Himalayan Spices
-            • Organic Pulses
-          </p>
-          <p className="mt-3">
-            Serving India since 2026 | FSSAI Licensed | Vocal for Local
-          </p>
+          <p>Mangoli, Nainital, Uttarakhand</p>
         </footer>
       </div>
     </main>

@@ -5,19 +5,21 @@ const TestimonialCard = ({
   name,
   img,
   message,
-  rating = 5,
+  rating,
   date,
   location,
-  verified = true,
+  verified = false,
 }) => {
   const displayName = name || "Customer";
   const hasRating =
     rating !== undefined &&
     rating !== null &&
-    Number.isFinite(Number(rating));
-  const normalizedRating = hasRating
-    ? Math.max(1, Math.min(5, Math.round(Number(rating))))
-    : 5;
+    rating !== "" &&
+    Number.isFinite(Number(rating)) &&
+    Number.isInteger(Number(rating)) &&
+    Number(rating) >= 1 &&
+    Number(rating) <= 5;
+  const normalizedRating = hasRating ? Math.round(Number(rating)) : 0;
 
   const initials = displayName
     .split(" ")
@@ -32,22 +34,24 @@ const TestimonialCard = ({
       <div>
         {/* Top Meta: Stars + Verified Badge + Date */}
         <div className="flex items-center justify-between gap-2 mb-4">
-          <div
-            className="flex items-center gap-0.5 text-amber-500"
-            aria-label={`${normalizedRating} out of 5 stars`}>
-            {Array.from({ length: 5 }, (_, index) => (
-              <Star
-                key={index}
-                size={14}
-                className={
-                  index < normalizedRating
-                    ? "text-amber-500 fill-amber-500"
-                    : "text-neutral-200 fill-neutral-200"
-                }
-                aria-hidden="true"
-              />
-            ))}
-          </div>
+          {hasRating && (
+            <div
+              className="flex items-center gap-0.5 text-amber-500"
+              aria-label={`${Number(rating)} out of 5 stars`}>
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star
+                  key={index}
+                  size={14}
+                  className={
+                    index < normalizedRating
+                      ? "text-amber-500 fill-amber-500"
+                      : "text-neutral-200 fill-neutral-200"
+                  }
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          )}
 
           <div className="flex items-center gap-2">
             {verified && (
@@ -69,7 +73,7 @@ const TestimonialCard = ({
 
         {/* Message */}
         <p className="text-[14px] sm:text-[15px] text-neutral-700 font-light leading-relaxed min-h-[64px]">
-          "{message || "Authentic quality and wonderful traditional Himalayan taste."}"
+          {message}
         </p>
       </div>
 
@@ -93,9 +97,11 @@ const TestimonialCard = ({
           <h4 className="text-[14px] sm:text-[15px] font-medium text-[#121212] truncate">
             {displayName}
           </h4>
-          <p className="text-xs text-neutral-500 font-light truncate">
-            {location || "Verified Himalayan Buyer"}
-          </p>
+          {location && (
+            <p className="text-xs text-neutral-500 font-light truncate">
+              {location}
+            </p>
+          )}
         </div>
       </div>
     </div>

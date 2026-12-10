@@ -68,9 +68,6 @@ const buildCanonical = (sectionKey) => {
   return slug ? `${BASE_URL}/${slug}` : `${BASE_URL}/collections/${sectionKey}`;
 };
 
-const toRelativePath = (canonical) =>
-  canonical.replace(BASE_URL, "") || "/collections";
-
 /* ─────────────────────────────────────────────────────────────
    SENTINEL HOOK
 ───────────────────────────────────────────────────────────── */
@@ -171,11 +168,6 @@ const CollectionPage = () => {
   const canonical = useMemo(
     () => (section ? buildCanonical(section.key) : null),
     [section],
-  );
-
-  const preferredPath = useMemo(
-    () => (canonical ? toRelativePath(canonical) : null),
-    [canonical],
   );
 
   /* ── 3. Data fetching ───────────────────────────────────────────────── */
@@ -321,9 +313,7 @@ const CollectionPage = () => {
   const totalCount = filteredProducts?.length ?? 0;
   const isAllSection = section.key === "all";
 
-  /* JSON-LD Schema strictly preserved */
-  const jsonLd = useMemo(
-    () => ({
+  const jsonLd = {
       "@context": "https://schema.org",
       "@graph": [
         {
@@ -363,69 +353,21 @@ const CollectionPage = () => {
           "@type": "ItemList",
           name: `${section.title} - Product List`,
           itemListElement:
-            filteredProducts?.slice(0, 24).map((p, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              url: `${BASE_URL}/products/${p.slug}`,
-              item: {
-                "@type": "Product",
-                name: p.name,
-                image: p.image,
-                description: p.description?.substring(0, 160),
-                sku: p.sku || p.slug,
-                brand: { "@type": "Brand", name: "Ghar Ka Organic" },
-                offers: {
-                  "@type": "Offer",
-                  price: String(p.price),
-                  priceCurrency: "INR",
-                  availability: p.inStock
-                    ? "https://schema.org/InStock"
-                    : "https://schema.org/OutOfStock",
-                  url: `${BASE_URL}/products/${p.slug}`,
-                },
-                ...(p.rating && {
-                  aggregateRating: {
-                    "@type": "AggregateRating",
-                    ratingValue: String(p.rating),
-                    reviewCount: String(p.reviewCount || 1),
-                  },
-                }),
-              },
-            })) || [],
-        },
-        {
-          "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: `Is ${section.title} from Ghar Ka Organic 100% natural?`,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: `Yes, all ${section.title.toLowerCase()} from Ghar Ka Organic are sourced directly from verified farmers in Uttarakhand. We use no preservatives, chemicals, or artificial additives.`,
-              },
-            },
-            {
-              "@type": "Question",
-              name: "What is the delivery time for Uttarakhand products?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "We dispatch all orders within 48 hours. Delivery across India takes 3-7 business days. Free shipping on orders above ₹499.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Do you offer a freshness guarantee?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Yes, we offer a 15-day freshness guarantee. If you're not satisfied with the quality, we’ll replace it or refund you.",
-              },
-            },
-          ],
+            filteredProducts?.slice(0, 24).map((product, index) => {
+              const productUrl = `${BASE_URL}/product/${product.slug || product.id}`;
+              return {
+                "@type": "ListItem",
+                position: index + 1,
+                url: productUrl,
+                name: product.name,
+                ...(product.banner || product.images?.[0]
+                  ? { image: product.banner || product.images[0] }
+                  : {}),
+              };
+            }) || [],
         },
       ],
-    }),
-    [section, canonical, filteredProducts],
-  );
+    };
 
   return (
     <main className="min-h-screen bg-white">
@@ -510,9 +452,9 @@ const CollectionPage = () => {
         />
 
         <div className="mt-4 sm:mt-5">
-          {/* Authentic Himalayan Badge */}
+          {/* Product origin */}
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium uppercase tracking-wider bg-emerald-50 text-[#008060] mb-2.5">
-            <CheckBadgeIcon className="w-3.5 h-3.5" /> From Uttarakhand Farms
+            <CheckBadgeIcon className="w-3.5 h-3.5" /> Made in Uttarakhand
           </span>
 
           {/* Primary H1 Heading - Simple, clean, elegant font */}
@@ -532,20 +474,20 @@ const CollectionPage = () => {
           {/* Trust points - Simple, clean inline strip */}
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-gray-500 font-normal">
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#008060] font-semibold">✓</span> 100%
-              natural & chemical-free
+              <span className="text-[#008060] font-semibold">✓</span> Traditional
+              recipes from Uttarakhand
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#008060] font-semibold">✓</span> Directly
-              from Uttarakhand farmers
+              <span className="text-[#008060] font-semibold">✓</span> Product
+              details shown before purchase
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#008060] font-semibold">✓</span> 48hr
-              dispatch, 15-day guarantee
+              <span className="text-[#008060] font-semibold">✓</span> Delivery
+              details confirmed before dispatch
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#008060] font-semibold">✓</span> Free
-              shipping on orders ₹499+
+              <span className="text-[#008060] font-semibold">✓</span> Transit
+              damage support
             </span>
           </div>
         </div>
@@ -667,10 +609,9 @@ const CollectionPage = () => {
               Every item carries the authentic taste of{" "}
               <strong>Ghar Ka Khana</strong> from Mangoli, Nainital, Uttarakhand
               — made using carefully selected ingredients and traditional
-              recipes without unnecessary chemicals or artificial preservatives.
-              We pack within 48 hours of your order and ship with our{" "}
-              <strong>15-day freshness guarantee</strong>. Free shipping across
-              India on orders above ₹499.
+              recipes. Delivery timelines and applicable charges are confirmed
+              before dispatch. For transit damage, please contact support as
+              described in our shipping policy.
             </p>
             <h3 className="text-lg font-semibold text-gray-900 !mb-2 !mt-6">
               Related Categories
@@ -715,27 +656,27 @@ const CollectionPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
             <div>
-              <div className="text-2xl font-bold">100%</div>
+              <div className="text-2xl font-bold">Uttarakhand</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Organic Certified
+                Made with care
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">48hr</div>
+              <div className="text-2xl font-bold">Traditional</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Dispatch Time
+                Recipes
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">15 Days</div>
+              <div className="text-2xl font-bold">PAN-India</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Guarantee
+                Delivery support
               </div>
             </div>
             <div>
-              <div className="text-2xl font-bold">Free</div>
+              <div className="text-2xl font-bold">Transit</div>
               <div className="text-xs uppercase tracking-wider text-green-100 mt-1">
-                Shipping ₹499+
+                Damage support
               </div>
             </div>
           </div>

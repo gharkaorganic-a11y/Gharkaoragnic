@@ -336,10 +336,10 @@ const ShippingPage = () => {
                 </a>
 
                 <a
-                  href="mailto:care@gharkaorganic.com"
+                  href="mailto:gharkaorganic@gmail.com"
                   className="flex items-center gap-2.5 p-2.5 rounded-lg border border-neutral-200 hover:border-[#121212] text-neutral-700 hover:text-black transition-colors">
                   <Mail size={15} />
-                  <span className="truncate">care@gharkaorganic.com</span>
+                  <span className="truncate">gharkaorganic@gmail.com</span>
                 </a>
               </div>
 
